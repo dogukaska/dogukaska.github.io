@@ -218,3 +218,16 @@ test("Hesaplama kategorisi açılır ve gizli araç aramada bulunur", async ({ p
   await page.getByRole("link", { name: "Hesaplama araçları" }).click();
   await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(14);
 });
+
+test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Araç ara" }).click();
+  const input = page.getByRole("searchbox", { name: "Araç ara" });
+  for (const query of ["dolar/tl", "eur/try", "gbp/try"]) {
+    await input.fill(query);
+    await expect(page.getByRole("link", { name: /Döviz ve Altın Çevirici/ })).toBeVisible();
+  }
+  await input.fill("barkod");
+  await expect(page.getByRole("link", { name: /Barkod Oluştur/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /CSV ↔ Excel/ })).toBeHidden();
+});

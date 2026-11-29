@@ -13,21 +13,22 @@ window.dkRateRequests = (() => {
   function start() {
     const startedAt = Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12_000);
+    const cancel = () => controller.abort();
+    const timer = setTimeout(cancel, 12_000);
     const result = fetch(url, { signal: controller.signal, credentials: "omit" })
       .then(response => response.ok ? response.json() : null)
       .catch(() => null)
       .finally(() => clearTimeout(timer));
-    return { startedAt, result };
+    return { startedAt, result, cancel };
   }
-  return { start, initial: start() };
+  return { start, initial: navigator.onLine ? start() : undefined };
 })();
 </script>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
 <link rel="stylesheet" href="style.css?v=2">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <main class="tool currency-tool">
@@ -62,7 +63,7 @@ window.dkRateRequests = (() => {
     <div class="rate-converter">
       <h2>TL karşılığını hesapla</h2>
       <div class="converter-fields">
-        <label>Miktar <input id="rate-amount" type="text" inputmode="decimal" value="1" maxlength="16"></label>
+        <label>Miktar <input id="rate-amount" type="text" inputmode="decimal" value="1" placeholder="Örn. 1.000,50" maxlength="16"></label>
         <label>Altın veya döviz
           <select id="rate-unit">
             <option value="XAU_GRAM">Gram Altın</option>

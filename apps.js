@@ -37,7 +37,7 @@ export const CATEGORIES = [
     { name: "PDF’yi Görsele Çevir", desc: "Sayfaları JPG veya PNG olarak indir", terms: "pdf to image jpg png jpeg resim görsel zip dışa aktar sayfa", url: "/belge/gorsele-cevir/", icon: "image" },
   ] },
   { id: "takip", name: "Takip", apps: [
-    { name: "Döviz ve Altın Çevirici", desc: "Altın, dolar, euro ve sterlin kurlarını gör, TL karşılığını hesapla", terms: "gram altın usd avro eur gbp alış satış", url: "/doviz/", icon: "exchange" },
+    { name: "Döviz ve Altın Çevirici", desc: "Altın, dolar, euro ve sterlin kurlarını gör, TL karşılığını hesapla", terms: "gram altın alış satış avro dolar/tl usd/try euro/tl avro/tl eur/try sterlin/tl gbp/try", url: "/doviz/", icon: "exchange" },
   ] },
   { id: "kod", name: "QR ve Barkod", apps: [
     { name: "QR Kod", desc: "Wi-Fi, IBAN ve kartvizit için QR oluştur", terms: "karekod whatsapp telefon konum bağlantı", url: "/qr/", icon: "qr" },
@@ -48,7 +48,7 @@ export const CATEGORIES = [
     { name: "Dosya Paylaşımı", desc: "100 MB’a kadar dosyayı bağlantı veya QR ile gönder", terms: "görsel resim fotoğraf pdf zip belge orijinal kalite qr link gönder", url: "/foto/paylas/", icon: "file" },
     { name: "Arşiv Açıcı", desc: "ZIP, RAR ve 7z dosyalarının içini aç", terms: "arşiv sıkıştırma çıkart unzip winrar parola", url: "/dosya/arsiv/", icon: "file" },
     { name: "ZIP Oluştur", desc: "Dosyaları tek arşive topla", terms: "zip sıkıştır paketle arşiv dosyalar arşivleme", url: "/dosya/zip-olustur/", icon: "file" },
-    { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo kod barkod", url: "/metin-veri/excel/", icon: "file" },
+    { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo", url: "/metin-veri/excel/", icon: "file" },
   ] },
   { id: "hesaplama", name: "Hesaplama", apps: CALCULATORS.map(({ id, ...app }) => ({
     ...app, url: "/hesapkitap/?arac=" + id,

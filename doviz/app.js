@@ -1,3 +1,5 @@
+import { number as parseAmount } from "../hesapkitap/amounts.js";
+
 const rateRequests = window.dkRateRequests;
 const refreshInterval = 60_000;
 const maxPriceAge = 45 * 60_000;
@@ -50,7 +52,13 @@ for (const row of rows) {
 
 function renderConverter(loading = false) {
   const input = amount.value.trim();
-  const quantity = /^\d+(?:[.,]\d+)?$/.test(input) ? Number(input.replace(",", ".")) : NaN;
+  let quantity = NaN;
+  if (input) {
+    try {
+      const parsed = parseAmount(input);
+      if (parsed >= 0) quantity = parsed;
+    } catch {}
+  }
   const row = rows.find(row => row.code === unit.value);
   const quote = row?.last;
   const costAmount = quantity * quote?.sell;
@@ -94,21 +102,20 @@ function render(loading = false, failed = false) {
   renderConverter(loading);
 }
 
-let timer, lastAttempt = -Infinity, inFlight = false;
+let timer, lastAttempt = -Infinity, pendingRequest;
 let initialRequest = rateRequests.initial;
 
 function schedule() {
   clearTimeout(timer);
-  if (document.hidden || inFlight) return;
+  if (document.hidden || !navigator.onLine || pendingRequest) return;
   const remaining = refreshInterval - (Date.now() - lastAttempt);
   if (remaining <= 0) refresh();
   else timer = setTimeout(refresh, remaining);
 }
 
 async function refresh() {
-  if (document.hidden || inFlight) return;
-  inFlight = true;
-  const request = initialRequest ?? rateRequests.start();
+  if (document.hidden || !navigator.onLine || pendingRequest) return;
+  const request = pendingRequest = initialRequest ?? rateRequests.start();
   initialRequest = undefined;
   lastAttempt = request.startedAt;
   render(true);
@@ -116,7 +123,7 @@ async function refresh() {
   try {
     const payload = await request.result;
     const market = payload?.market;
-    if (!market) throw new Error("Fiyat yanıtı alınamadı.");
+    if (!navigator.onLine || !market) throw new Error("Fiyat yanıtı alınamadı.");
     const next = {};
     for (const row of rows) {
       const group = market?.[row.group];
@@ -135,7 +142,7 @@ async function refresh() {
   } catch {
     for (const row of rows) row.current = false;
   } finally {
-    inFlight = false;
+    pendingRequest = undefined;
     render(false, !updated);
     schedule();
   }
@@ -148,10 +155,14 @@ window.addEventListener("online", () => {
   schedule();
 });
 window.addEventListener("offline", () => {
+  clearTimeout(timer);
+  pendingRequest?.cancel();
+  initialRequest?.cancel();
+  initialRequest = undefined;
   for (const row of rows) row.current = false;
-  render(inFlight, true);
+  render(false, true);
 });
-amount.addEventListener("input", () => renderConverter(inFlight));
-unit.addEventListener("change", () => renderConverter(inFlight));
-render(true);
+amount.addEventListener("input", () => renderConverter(Boolean(pendingRequest)));
+unit.addEventListener("change", () => renderConverter(Boolean(pendingRequest)));
+render(navigator.onLine);
 schedule();
