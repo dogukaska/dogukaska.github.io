@@ -53,3 +53,36 @@ for (const category of CATEGORIES) {
   }
   grid.append(section);
 }
+
+const ratesLink = grid.querySelector('#takip a[href="/doviz/"]');
+if (ratesLink && !navigator.connection?.saveData) {
+  const storageKey = "dijital-caki-hazir-kurlar-v1";
+  let lastAttempt = -Infinity;
+
+  async function prepareRates() {
+    const startedAt = Date.now();
+    if (document.hidden || !navigator.onLine || startedAt - lastAttempt < 30_000) return;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(storageKey));
+      if (cached?.market && startedAt - cached.startedAt >= 0 && startedAt - cached.startedAt < 30_000) return;
+      lastAttempt = startedAt;
+      const response = await fetch("https://turkishlirarates.com/data/v1/rates.json", {
+        credentials: "omit", priority: "low", signal: AbortSignal.timeout?.(12_000),
+      });
+      if (!response.ok) return;
+      const { market } = await response.json();
+      if (market?.status !== "down" && Array.isArray(market?.currencies) && Array.isArray(market.gold_silver)) {
+        sessionStorage.setItem(storageKey, JSON.stringify({ startedAt, market }));
+      }
+    } catch {}
+  }
+
+  ratesLink.addEventListener("focus", prepareRates);
+  ratesLink.addEventListener("pointerenter", prepareRates);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) prepareRates();
+    });
+    observer.observe(ratesLink);
+  }
+}
