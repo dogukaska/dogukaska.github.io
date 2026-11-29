@@ -2,6 +2,14 @@ import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import { download, test } from "./fixtures.mjs";
 
+async function openCategory(page, name) {
+  const back = page.locator("#category-back");
+  if (await back.isVisible()) await back.click();
+  const picker = page.getByRole("navigation", { name: "Kategoriler", exact: true });
+  await picker.getByRole("link", { name, exact: true }).click();
+  return page.getByRole("region", { name, exact: true });
+}
+
 test("QR logosu ve QR görseli bitmap desteği olmadan açılır", async ({ page }) => {
   await page.addInitScript(() => {
     window.createImageBitmap = async () => { throw new Error("Bitmap açılamadı"); };
@@ -33,8 +41,8 @@ test("katalog ve uygulama girişleri dar ekranda açılır", async ({ page, base
     }
   });
   await page.goto("/");
-  const links = page.locator(".tool-list .app");
-  await expect(links.first()).toBeVisible();
+  const links = page.locator("#grid .tool-list .app");
+  await expect(page.getByRole("navigation", { name: "Kategoriler" }).getByRole("link").first()).toBeVisible();
   const routes = await links.evaluateAll((all) => all.map((item) => item.getAttribute("href")));
 
   const mobileRoutes = ["/x-notes/", "/doviz/", "/qr/", "/qr/oku/", "/foto/gizle/"];
@@ -50,37 +58,54 @@ test("katalog ve uygulama girişleri dar ekranda açılır", async ({ page, base
   expect(missing).toEqual([]);
 });
 
-test("büyüteç aramayı açar ve kapatınca araç listesi geri gelir", async ({ page }) => {
+test("arama her kategoride çalışır ve Escape kategori görünümünü geri getirir", async ({ page }) => {
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Araç ara" });
-  await expect(page.locator(".page-actions > button")).toHaveCount(3);
-  await expect(page.locator(".page-actions > button").first()).toHaveAccessibleName("Araç ara");
-  const input = page.getByRole("searchbox", { name: "Araç ara", includeHidden: true });
-  const links = page.getByRole("navigation", { name: "Araçlar" }).getByRole("link");
-  await expect(links.first()).toBeVisible();
-  const toolCount = await links.count();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(input).toBeHidden();
+  const input = page.getByRole("searchbox", { name: "Araç ara" });
+  const picker = page.getByRole("navigation", { name: "Kategoriler", exact: true });
+  const pinned = page.locator("#pinned-tools");
+  await expect(input).toBeVisible();
+  await expect(pinned).toBeVisible();
+  await expect(picker).toBeVisible();
+  await expect(page.locator("#grid")).toBeHidden();
 
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(input).toBeFocused();
   await input.fill("MOV");
-  await expect(links.filter({ hasText: "Sesi Yazıya Çevir" })).toBeVisible();
-  await expect.poll(() => links.count()).toBeLessThan(toolCount);
+  await expect(page.locator("#grid").getByRole("link", { name: /Sesi Yazıya Çevir/ })).toBeVisible();
+  await expect(picker).toBeHidden();
+  await expect(pinned).toBeHidden();
 
   await input.press("Escape");
-  await expect(toggle).toBeFocused();
-  await expect(input).toBeHidden();
-  await expect(links).toHaveCount(toolCount);
-
-  await toggle.click();
+  await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
+  await expect(picker).toBeVisible();
+  await expect(pinned).toBeVisible();
+
   await input.fill("eşleşmeyecekörnek");
-  await expect(page.getByRole("status")).toHaveText("Aramana uygun araç bulunamadı.");
-  await toggle.click();
-  await expect(page.getByRole("status")).toBeHidden();
-  await expect(links).toHaveCount(toolCount);
+  await expect(page.locator("#no-tools")).toHaveText("Aramana uygun araç bulunamadı.");
+  await expect(page.locator("#no-tools")).toBeVisible();
+  await input.fill("");
+  await expect(page.locator("#no-tools")).toBeHidden();
+});
+
+test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili araçları açar", async ({ page }) => {
+  await page.goto("/");
+  const pinned = page.getByRole("region", { name: "Sabitlenenler" });
+  await expect(pinned.getByRole("link", { name: "Belge Tarayıcı", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Dönüştür|Düzenle|Hesapla|Paylaş)$/ })).toHaveCount(0);
+  const photo = await openCategory(page, "Fotoğraf");
+  await expect(page).toHaveURL(/\/#foto$/);
+  await expect(photo.getByRole("link", { name: /Hedef Boyuta Küçült/ })).toBeVisible();
+  await expect(page.locator("#grid #video")).toBeHidden();
+  await photo.getByRole("button", { name: "Hedef Boyuta Küçült aracını sabitle" }).click();
+  await expect(pinned.getByRole("link", { name: "Hedef Boyuta Küçült", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(pinned.getByRole("link", { name: "Hedef Boyuta Küçült", exact: true })).toBeVisible();
+  await pinned.getByRole("button", { name: "Hedef Boyuta Küçült sabitlemesini kaldır" }).click();
+  await expect(photo.getByRole("button", { name: "Hedef Boyuta Küçült aracını sabitle" })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#category-back").click();
+  await expect(page.getByRole("navigation", { name: "Kategoriler" })).toBeVisible();
+  await expect(page.locator("#grid")).toBeHidden();
+  await page.goto("/#takip");
+  await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Döviz ve Altın Çevirici/ })).toBeVisible();
 });
 
 test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {
@@ -97,18 +122,17 @@ test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {
   await expect(page.locator("#profile-drawer")).toBeVisible();
 });
 
-test("altı araç iki sütunda görünür ve arama gizli araçları da bulur", async ({ page }) => {
+test("kategori genişletilir ve arama gizli araçları da bulur", async ({ page }) => {
   await page.goto("/");
-  const category = page.getByRole("region", { name: "Belge ve Kitap" });
+  const category = await openCategory(page, "Belge ve Kitap");
   await expect(category.getByRole("link")).toHaveCount(6);
   const list = category.getByRole("list");
-  expect(await list.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(2);
+  expect(await list.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(1);
   const more = category.getByRole("button", { name: "Diğer araçları gör" });
   await more.click();
   await expect(category.getByRole("link", { name: /PDF Ayır/ })).toBeVisible();
   await category.getByRole("button", { name: "Daha az göster" }).click();
   await expect(category.getByRole("link")).toHaveCount(6);
-  await page.getByRole("button", { name: "Araç ara" }).click();
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("filigran");
   await expect(category.getByRole("link", { name: /PDF Filigran/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Görsele Filigran/ })).toBeVisible();
@@ -116,7 +140,7 @@ test("altı araç iki sütunda görünür ve arama gizli araçları da bulur", a
 
 test("Dosya Paylaşımı ve Arşiv Açıcı katalogda açılır", async ({ page }) => {
   await page.goto("/");
-  const files = page.getByRole("region", { name: "Dosya", exact: true });
+  const files = await openCategory(page, "Dosya");
   await expect(files.getByRole("link", { name: /Dosya Paylaşımı/ })).toHaveAttribute("href", "/foto/paylas/");
   await expect(files.getByRole("link", { name: /Arşiv Açıcı/ })).toHaveAttribute("href", "/dosya/arsiv/");
   await files.getByRole("link", { name: /Dosya Paylaşımı/ }).click();
@@ -134,7 +158,7 @@ test("yeni araçlar ilgili kategorilerde açılır", async ({ page }) => {
     ["Dosya", /CSV ↔ Excel/, "/metin-veri/excel/"],
     ["Video ve Ses", /Video Düzenle/, "/video/duzenle/"],
   ]) {
-    const section = page.getByRole("region", { name, exact: true });
+    const section = await openCategory(page, name);
     const link = section.getByRole("link", { name: title });
     if (!await link.isVisible()) await section.getByRole("button", { name: "Diğer araçları gör" }).click();
     await expect(link).toBeVisible();
@@ -206,12 +230,11 @@ test("Farklı dosya türleri orijinal baytlarla paylaşılır ve ZIP olarak indi
 
 test("Hesaplama kategorisi açılır ve gizli araç aramada bulunur", async ({ page }) => {
   await page.goto("/");
-  const category = page.getByRole("region", { name: "Hesaplama", exact: true });
+  const category = await openCategory(page, "Hesaplama");
   await expect(category.getByRole("link")).toHaveCount(6);
   await category.getByRole("button", { name: "Diğer araçları gör" }).click();
   await expect(category.getByRole("link")).toHaveCount(14);
   await category.getByRole("button", { name: "Daha az göster" }).click();
-  await page.getByRole("button", { name: "Araç ara" }).click();
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();
@@ -221,7 +244,6 @@ test("Hesaplama kategorisi açılır ve gizli araç aramada bulunur", async ({ p
 
 test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Araç ara" }).click();
   const input = page.getByRole("searchbox", { name: "Araç ara" });
   for (const query of ["dolar/tl", "eur/try", "gbp/try"]) {
     await input.fill(query);

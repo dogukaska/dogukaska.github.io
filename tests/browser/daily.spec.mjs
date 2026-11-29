@@ -535,6 +535,7 @@ test("katalogdan hazırlanan kur verisi çevirici açılınca yeniden indirilmez
     });
   });
   await page.goto("/");
+  await page.getByRole("navigation", { name: "Kategoriler" }).getByRole("link", { name: "Takip", exact: true }).click();
   const link = page.getByRole("link", { name: /Döviz ve Altın Çevirici/ });
   await link.scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => Boolean(sessionStorage.getItem("dijital-caki-hazir-kurlar-v1")))).toBe(true);
