@@ -7,9 +7,20 @@
 <meta name="description" content="Gram altın, dolar, euro ve sterlin kurlarını gör ve TL karşılığını hesapla.">
 <meta name="theme-color" content="#efede8">
 <link rel="preconnect" href="https://turkishlirarates.com" crossorigin>
+<link rel="modulepreload" href="app.js?v=5">
+<link rel="modulepreload" href="/hesapkitap/amounts.js">
 <script>
 window.dkRateRequests = (() => {
   const url = "https://turkishlirarates.com/data/v1/rates.json";
+  function prepared() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("dijital-caki-hazir-kurlar-v1"));
+      const age = Date.now() - saved?.startedAt;
+      if (age >= 0 && age < 30_000 && saved.market) {
+        return { startedAt: saved.startedAt, result: Promise.resolve(saved), cancel() {} };
+      }
+    } catch {}
+  }
   function start() {
     const startedAt = Date.now();
     const controller = new AbortController();
@@ -21,7 +32,7 @@ window.dkRateRequests = (() => {
       .finally(() => clearTimeout(timer));
     return { startedAt, result, cancel };
   }
-  return { start, initial: navigator.onLine ? start() : undefined };
+  return { start, initial: navigator.onLine ? prepared() ?? start() : undefined };
 })();
 </script>
 <link rel="icon" href="/icons/dijital-caki.svg">

@@ -519,3 +519,44 @@ test("döviz bağlantı kesilirken bekleyen isteği iptal eder ve yeniden bağla
     await expect(status).toBeHidden();
   } finally { stalled.resolve(); }
 });
+
+test("katalogdan hazırlanan kur verisi çevirici açılınca yeniden indirilmez", async ({ page }) => {
+  const urls = "https://turkishlirarates.com/data/v1/rates.json";
+  const time = new Date().toISOString();
+  let requests = 0;
+  await page.route(urls, route => {
+    requests++;
+    return route.fulfill({
+      json: { market: { status: "live",
+        gold_silver: [{ code: "XAU_GRAM", buy: 5900, sell: 6100, time, fresh: true }],
+        currencies: [{ code: "USD", buy: 49, sell: 50, time, fresh: true }],
+      } },
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await page.goto("/");
+  const link = page.getByRole("link", { name: /Döviz ve Altın Çevirici/ });
+  await link.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => Boolean(sessionStorage.getItem("dijital-caki-hazir-kurlar-v1")))).toBe(true);
+  await link.click();
+  await expect(page.locator('[data-rate="XAU_GRAM"] [data-price="sell"]')).toHaveText("6.100,00 TL");
+  await expect(page.locator("#rate-cost")).toHaveText("6.100,00 TL");
+  expect(requests).toBe(1);
+});
+
+test("eski hazırlanmış kur yerine çevirici doğrudan yeni fiyat ister", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("dijital-caki-hazir-kurlar-v1", JSON.stringify({
+      startedAt: Date.now() - 31_000,
+      market: { status: "live", currencies: [{ code: "USD", buy: 45, sell: 46, time: new Date().toISOString(), fresh: true }] },
+    }));
+  });
+  await page.route("https://turkishlirarates.com/data/v1/rates.json", route => route.fulfill({
+    json: { market: { status: "live", currencies: [
+      { code: "USD", buy: 49, sell: 50, time: new Date().toISOString(), fresh: true },
+    ] } },
+    headers: { "access-control-allow-origin": "*" },
+  }));
+  await page.goto("/doviz/");
+  await expect(page.locator('[data-rate="USD"] [data-price="sell"]')).toHaveText("50,00 TL");
+});
