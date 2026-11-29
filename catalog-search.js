@@ -5,12 +5,17 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   const back = document.getElementById("category-back");
   const empty = document.getElementById("no-tools");
   const groups = [...grid.querySelectorAll(".category")];
+  let categoryHash = location.hash;
 
   function render() {
+    if (location.hash !== categoryHash) {
+      categoryHash = location.hash;
+      input.value = "";
+    }
     const text = normalize(input.value).trim();
     const query = text.split(/\s+/);
     const searching = Boolean(text);
-    const selected = groups.find(group => "#" + group.id === location.hash);
+    const selected = groups.find(group => "#" + group.id === categoryHash);
     catalog.classList.toggle("catalog-searching", searching);
     picker.hidden = searching || Boolean(selected);
     back.hidden = searching || !selected;
@@ -66,11 +71,12 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   }
 
   input.addEventListener("input", render);
-  input.addEventListener("keydown", event => {
+  document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.isComposing || !input.value) return;
     event.preventDefault();
     input.value = "";
     render();
+    input.focus();
   });
   window.addEventListener("pageshow", render);
   window.addEventListener("hashchange", render);

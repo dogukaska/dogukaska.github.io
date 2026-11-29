@@ -69,11 +69,12 @@ test("arama her kategoride çalışır ve Escape kategori görünümünü geri g
   await expect(page.locator("#grid")).toBeHidden();
 
   await input.fill("MOV");
-  await expect(page.locator("#grid").getByRole("link", { name: /Sesi Yazıya Çevir/ })).toBeVisible();
+  const result = page.locator("#grid").getByRole("link", { name: /Sesi Yazıya Çevir/ });
+  await expect(result).toBeVisible();
   await expect(picker).toBeHidden();
   await expect(pinned).toBeHidden();
 
-  await input.press("Escape");
+  await result.press("Escape");
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
   await expect(picker).toBeVisible();
@@ -104,8 +105,11 @@ test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili ara�
   await page.locator("#category-back").click();
   await expect(page.getByRole("navigation", { name: "Kategoriler" })).toBeVisible();
   await expect(page.locator("#grid")).toBeHidden();
+  const input = page.getByRole("searchbox", { name: "Araç ara" });
+  await input.fill("saat");
   await page.goto("/#takip");
   await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Döviz ve Altın Çevirici/ })).toBeVisible();
+  await expect(input).toHaveValue("");
 });
 
 test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {
