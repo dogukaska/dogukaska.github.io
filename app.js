@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./apps.js?v=20261128a";
+import { CATEGORIES } from "./apps.js?v=20261129a";
 import { icon } from "./icons.js?v=20261126g";
 
 const visiblePerCategory = 6;

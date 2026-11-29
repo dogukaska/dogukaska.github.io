@@ -461,3 +461,61 @@ test("döviz güncellemesi gecikirse taze önbellek de anında kullanılır", as
     await expect(price).toHaveText("48,00 TL");
   } finally { pending.resolve(); }
 });
+
+test("döviz çevirici Türkçe binlik gruplarını ondalık sayı sanmaz", async ({ page }) => {
+  await page.route("https://turkishlirarates.com/data/v1/rates.json", route => route.fulfill({
+    json: { market: { status: "live", currencies: [
+      { code: "USD", buy: 49, sell: 50, time: new Date().toISOString(), fresh: true },
+    ] } },
+    headers: { "access-control-allow-origin": "*" },
+  }));
+  await page.goto("/doviz/");
+  await page.locator("#rate-unit").selectOption("USD");
+  const amount = page.locator("#rate-amount");
+  const cost = page.locator("#rate-cost");
+  const value = page.locator("#rate-value");
+  await amount.fill("1.000");
+  await expect(cost).toHaveText("50.000,00 TL");
+  await expect(value).toHaveText("49.000,00 TL");
+  await amount.fill("1.234,50");
+  await expect(cost).toHaveText("61.725,00 TL");
+  await amount.fill("10.5");
+  await expect(cost).toHaveText("525,00 TL");
+  await amount.fill("-1");
+  await expect(cost).toHaveText("—");
+  await expect(page.locator("#converter-note")).toHaveText("Geçerli bir miktar gir.");
+});
+
+test("döviz bağlantı kesilirken bekleyen isteği iptal eder ve yeniden bağlanınca yeniler", async ({ page }) => {
+  const stalled = Promise.withResolvers();
+  const url = "https://turkishlirarates.com/data/v1/rates.json";
+  let requests = 0;
+  await page.addInitScript(() => {
+    localStorage.setItem("dijital-caki-piyasa-fiyatlari-v1", JSON.stringify({
+      USD: { buy: 47, sell: 48, time: new Date().toISOString() },
+    }));
+  });
+  await page.route(url, async route => {
+    const request = ++requests;
+    if (request === 1) await stalled.promise;
+    await route.fulfill({
+      json: { market: { status: "live", currencies: [
+        { code: "USD", buy: 48, sell: 48 + request, time: new Date().toISOString(), fresh: true },
+      ] } },
+      headers: { "access-control-allow-origin": "*" },
+    }).catch(() => {});
+  });
+  try {
+    await page.goto("/doviz/", { waitUntil: "domcontentloaded" });
+    const status = page.locator("#rates-status");
+    const price = page.locator('[data-rate="USD"] [data-price="sell"]');
+    await expect(status).toHaveText("Fiyatlar güncelleniyor…");
+    await expect(price).toHaveText("48,00 TL");
+    await page.context().setOffline(true);
+    await expect(status).toHaveText("Güncelleme alınamadı. Son fiyatlar gösteriliyor.", { timeout: 2500 });
+    await expect(price).toHaveText("48,00 TL");
+    await page.context().setOffline(false);
+    await expect(price).toHaveText("50,00 TL");
+    await expect(status).toBeHidden();
+  } finally { stalled.resolve(); }
+});
