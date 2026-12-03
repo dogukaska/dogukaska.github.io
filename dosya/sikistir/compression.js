@@ -11,21 +11,28 @@ function withAbort(signal, work) {
   });
 }
 
-export async function compressZip(entries, total, signal) {
-  const worker = new Worker(new URL("./zip-worker.js?v=1", import.meta.url));
+async function workerResult(url, message, signal) {
+  const worker = new Worker(url);
   try {
     return await withAbort(signal, () => new Promise((resolve, reject) => {
-      worker.onmessage = ({ data: { result } }) => {
-        if (result instanceof Blob && result.size >= 22) resolve(result);
-        else reject(Error("ZIP oluşturulamadı."));
-      };
+      worker.onmessage = ({ data: { result } }) => resolve(result);
       worker.onerror = reject;
       worker.onmessageerror = reject;
-      worker.postMessage({ entries, total });
+      worker.postMessage(message);
     }));
   } finally {
     worker.terminate();
   }
+}
+
+export async function compressZip(entries, total, signal) {
+  const result = await workerResult(new URL("./zip-worker.js?v=1", import.meta.url), { entries, total }, signal);
+  if (!(result instanceof Blob) || result.size < 22) throw Error("ZIP oluşturulamadı.");
+  return result;
+}
+
+export function compressNative(file, extension, signal) {
+  return workerResult(new URL("./native-worker.js?v=1", import.meta.url), { file, extension }, signal);
 }
 
 async function sameBytes(first, second) {

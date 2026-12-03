@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="/tool.css?v=20261126d">
 <link rel="stylesheet" href="/gunluk/style.css?v=1">
 <link rel="stylesheet" href="/tool-links.css?v=20261126b">
-<link rel="stylesheet" href="./style.css?v=1">
+<link rel="stylesheet" href="./style.css?v=2">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="./app.js?v=1"></script>
+<script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
 <main class="tool daily compressor">
@@ -25,11 +25,19 @@
     <label for="compress-files">Dosya seç</label>
     <input id="compress-files" type="file" multiple required disabled>
   </div>
+  <fieldset class="compress-mode">
+    <legend>Çıktı</legend>
+    <div class="row">
+      <label><input type="radio" name="output" value="native" checked> Kendi biçiminde</label>
+      <label><input type="radio" name="output" value="archive"> Arşiv</label>
+    </div>
+  </fieldset>
   <div class="row">
     <button type="submit" class="primary" id="compress-run" disabled>Sıkıştır</button>
     <button type="button" id="compress-cancel" hidden>İptal</button>
   </div>
   <p id="compress-status" role="status"></p>
+  <ul id="native-result" class="clean scroll" aria-label="İndirilecek dosyalar" hidden></ul>
   <div id="compress-result" hidden>
     <p id="compress-summary"></p>
     <div class="row">

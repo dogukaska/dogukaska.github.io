@@ -47,7 +47,7 @@ export const CATEGORIES = [
   { id: "dosya", name: "Dosya", apps: [
     { name: "Dosya Paylaşımı", desc: "100 MB’a kadar dosyayı bağlantı veya QR ile gönder", terms: "görsel resim fotoğraf pdf zip belge orijinal kalite qr link gönder", url: "/foto/paylas/", icon: "file" },
     { name: "Arşiv Açıcı", desc: "ZIP, RAR ve 7z dosyalarının içini aç", terms: "arşiv sıkıştırma çıkart unzip winrar parola", url: "/dosya/arsiv/", icon: "file" },
-    { name: "Dosya Sıkıştırıcı", desc: "Dosyaları kayıpsız sıkıştır ve arşiv boyutunu karşılaştır", terms: "dosya küçült sıkıştırma zip tar xz lzma arşiv kayıpsız", url: "/dosya/sikistir/", icon: "file" },
+    { name: "Dosya Sıkıştırıcı", desc: "Dosyaları kendi biçiminde veya arşiv olarak kayıpsız sıkıştır", terms: "dosya küçült sıkıştırma zip tar xz lzma arşiv kayıpsız pdf png word excel powerpoint epub", url: "/dosya/sikistir/", icon: "file" },
     { name: "ZIP Oluştur", desc: "Dosyaları tek arşive topla", terms: "zip sıkıştır paketle arşiv dosyalar arşivleme", url: "/dosya/zip-olustur/", icon: "file" },
     { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo", url: "/metin-veri/excel/", icon: "file" },
   ] },
