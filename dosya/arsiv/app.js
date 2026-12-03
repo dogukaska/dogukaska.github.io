@@ -81,3 +81,4 @@ async function extract(entry) {
 
 picker.addEventListener("change", open);
 reopen.addEventListener("click", open);
+setBusy(false);
