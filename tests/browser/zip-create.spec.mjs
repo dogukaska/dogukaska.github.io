@@ -88,8 +88,23 @@ test("dosya sıkıştırıcı en küçük kayıpsız arşivi ve ZIP seçeneğini
   expect(Object.keys(archive.files)).toEqual([...originals.keys()]);
   for (const [name, body] of originals) expect(await archive.file(name).async("string")).toBe(body);
 
-  await page.getByRole("link", { name: "Arşiv Açıcı" }).click();
-  await page.getByLabel("Arşiv seç").setInputFiles({
+  let allowOpener;
+  const openerReady = new Promise(resolve => { allowOpener = resolve; });
+  await page.route("**/dosya/arsiv/app.js?*", async route => {
+    await openerReady;
+    await route.continue();
+  });
+  const opener = page.getByLabel("Arşiv seç");
+  const navigation = page.getByRole("link", { name: "Arşiv Açıcı" }).click();
+  try {
+    await page.waitForURL("**/dosya/arsiv/", { waitUntil: "commit" });
+    await expect(opener).toBeDisabled();
+  } finally {
+    allowOpener();
+    await navigation;
+  }
+  await expect(opener).toBeEnabled();
+  await opener.setInputFiles({
     name: "dosyalar.tar.xz", mimeType: "application/x-xz", buffer: compressed,
   });
   await expect(page.getByRole("status")).toHaveText("4 dosya bulundu.");

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/gunluk/style.css?v=1">
 <link rel="stylesheet" href="/tool-links.css?v=20261126b">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <main class="tool daily">
@@ -22,10 +22,10 @@
 <nav class="tool-links" aria-label="Dosya araçları"><a href="../sikistir/">Dosya Sıkıştırıcı</a><a href="../zip-olustur/">ZIP Oluştur</a></nav>
 <section class="panel">
   <label for="archive-file">Arşiv seç</label>
-  <input id="archive-file" type="file" accept=".zip,.rar,.7z,.tar,.gz,.tgz,.xz">
+  <input id="archive-file" type="file" accept=".zip,.rar,.7z,.tar,.gz,.tgz,.xz" disabled>
   <details><summary>Arşiv parolası</summary>
     <label for="password">Parola (gerekiyorsa)</label><input id="password" type="password" autocomplete="off">
-    <button type="button" id="reopen">Parolayla tekrar aç</button>
+    <button type="button" id="reopen" disabled>Parolayla tekrar aç</button>
   </details>
   <p id="status" role="status"></p>
 </section>
