@@ -24,14 +24,9 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
     let total = 0;
     for (const group of groups) {
       let count = 0;
-      const more = group.querySelector(".category-more");
-      const expanded = more?.getAttribute("aria-expanded") === "true";
-      if (more) more.hidden = searching;
       for (const entry of group.querySelectorAll("[data-search]")) {
-        const keywords = normalize(entry.dataset.search);
-        entry.hidden = searching
-          ? !query.every(word => keywords.includes(word))
-          : entry.hasAttribute("data-overflow") && !expanded;
+        const keywords = searching ? normalize(entry.dataset.search) : "";
+        entry.hidden = searching && !query.every(word => keywords.includes(word));
         if (!entry.hidden) count++;
       }
       group.hidden = searching ? !count : group !== selected;
@@ -58,17 +53,6 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
     render();
     previous?.focus();
   });
-
-  for (const group of groups) {
-    const more = group.querySelector(".category-more");
-    more?.addEventListener("click", () => {
-      const open = more.getAttribute("aria-expanded") === "false";
-      more.setAttribute("aria-expanded", String(open));
-      more.textContent = open ? "Daha az göster" : "Diğer araçları gör";
-      render();
-      if (open) group.querySelector(".tool-list li:nth-child(7) .app")?.focus();
-    });
-  }
 
   input.addEventListener("input", render);
   document.addEventListener("keydown", event => {
