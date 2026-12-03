@@ -1,0 +1,2 @@
+.compressor { max-width: 640px; }
+.compressor #compress-status:empty { display: none; }
