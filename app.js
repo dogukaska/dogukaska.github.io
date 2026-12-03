@@ -36,7 +36,7 @@ async function prepareRates() {
     });
     if (!response.ok) return;
     const { market } = await response.json();
-    if (market?.status !== "down" && Array.isArray(market?.currencies) && Array.isArray(market.gold_silver)) {
+    if (market?.status !== "down" && Array.isArray(market?.currencies)) {
       sessionStorage.setItem(rateStorageKey, JSON.stringify({ startedAt, market }));
     }
   } catch {}

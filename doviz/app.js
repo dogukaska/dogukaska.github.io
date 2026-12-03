@@ -1,9 +1,12 @@
 import { number as parseAmount } from "../hesapkitap/amounts.js";
+import { watchHarem } from "./harem.js?v=1";
 
 const rateRequests = window.dkRateRequests;
 const refreshInterval = 60_000;
 const maxPriceAge = 45 * 60_000;
+const haremMaxAge = 30_000;
 const storageKey = "dijital-caki-piyasa-fiyatlari-v1";
+const haremStorageKey = "dijital-caki-harem-gram-v1";
 const timezone = "Europe/Istanbul";
 const priceFormat = new Intl.NumberFormat("tr-TR", {
   minimumFractionDigits: 2, maximumFractionDigits: 4,
@@ -14,23 +17,23 @@ const totalFormat = new Intl.NumberFormat("tr-TR", {
 const clockFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: timezone, timeStyle: "short",
 });
+const streamClockFormat = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: timezone, timeStyle: "medium",
+});
 const dateTimeFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: timezone, dateStyle: "short", timeStyle: "short",
 });
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { timeZone: timezone, dateStyle: "short" });
 const status = document.getElementById("rates-status");
-const rows = [
-  { code: "XAU_GRAM", group: "gold_silver" },
-  { code: "USD", group: "currencies" },
-  { code: "EUR", group: "currencies" },
-  { code: "GBP", group: "currencies" },
-];
+const rows = ["USD", "EUR", "GBP"].map(code => ({ code }));
+const harem = { code: "HAREM_GRAM", current: false, waiting: false };
+const allRows = [...rows, harem];
 const amount = document.getElementById("rate-amount");
 const unit = document.getElementById("rate-unit");
 const cost = document.getElementById("rate-cost");
 const value = document.getElementById("rate-value");
 const converterNote = document.getElementById("converter-note");
-for (const row of rows) {
+for (const row of allRows) {
   const el = document.querySelector(`[data-rate="${row.code}"]`);
   row.buy = el.querySelector('[data-price="buy"]');
   row.sell = el.querySelector('[data-price="sell"]');
@@ -49,8 +52,12 @@ try { cached = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
 for (const row of rows) {
   if (validPrice(cached[row.code])) row.last = cached[row.code];
 }
+try {
+  const saved = JSON.parse(localStorage.getItem(haremStorageKey));
+  if (validPrice(saved)) harem.last = saved;
+} catch {}
 
-function renderConverter(loading = false) {
+function renderConverter() {
   const input = amount.value.trim();
   let quantity = NaN;
   if (input) {
@@ -59,7 +66,8 @@ function renderConverter(loading = false) {
       if (parsed >= 0) quantity = parsed;
     } catch {}
   }
-  const row = rows.find(row => row.code === unit.value);
+  const row = allRows.find(row => row.code === unit.value);
+  const loading = row === harem ? harem.waiting : Boolean(pendingRequest);
   const quote = row?.last;
   const costAmount = quantity * quote?.sell;
   const valueAmount = quantity * quote?.buy;
@@ -75,31 +83,36 @@ function renderConverter(loading = false) {
   converterNote.hidden = !note;
 }
 
+function renderRow(row, note, today = dateFormat.format(Date.now())) {
+  const price = row.last;
+  row.buy.textContent = price ? priceFormat.format(price.buy) + " TL" : "—";
+  row.sell.textContent = price ? priceFormat.format(price.sell) + " TL" : "—";
+  row.time.hidden = !price;
+  if (price) {
+    const date = new Date(price.time);
+    const clock = row === harem ? streamClockFormat : clockFormat;
+    row.time.dateTime = price.time;
+    row.time.textContent = (dateFormat.format(date) === today ? clock : dateTimeFormat).format(date) + " TSİ";
+  }
+  if (row.note.textContent !== note) row.note.textContent = note;
+  row.note.hidden = !note;
+}
+
 function render(loading = false, failed = false) {
   const any = rows.some(row => row.last);
   const today = dateFormat.format(Date.now());
   let message = "";
-  if (loading) message = any ? "Fiyatlar güncelleniyor…" : "Fiyatlar yükleniyor…";
-  else if (!any) message = "Fiyatlar şu anda alınamıyor.";
-  else if (failed) message = "Güncelleme alınamadı. Son fiyatlar gösteriliyor.";
+  if (loading) message = any ? "Döviz fiyatları güncelleniyor…" : "Döviz fiyatları yükleniyor…";
+  else if (!any) message = "Döviz fiyatları şu anda alınamıyor.";
+  else if (failed) message = "Döviz güncellemesi alınamadı. Son fiyatlar gösteriliyor.";
   if (status.textContent !== message) status.textContent = message;
   status.hidden = !message;
   status.dataset.waiting = String(loading);
   for (const row of rows) {
-    const price = row.last;
-    row.buy.textContent = price ? priceFormat.format(price.buy) + " TL" : "—";
-    row.sell.textContent = price ? priceFormat.format(price.sell) + " TL" : "—";
-    row.time.hidden = !price;
-    if (price) {
-      const date = new Date(price.time);
-      row.time.dateTime = price.time;
-      row.time.textContent = (dateFormat.format(date) === today ? clockFormat : dateTimeFormat).format(date) + " TSİ";
-    }
-    const note = price ? (row.current ? "" : "Son alınan fiyat") : any ? "Fiyat şu anda alınamıyor" : "";
-    if (row.note.textContent !== note) row.note.textContent = note;
-    row.note.hidden = !note;
+    const note = row.last ? (row.current ? "" : "Son alınan fiyat") : any ? "Fiyat şu anda alınamıyor" : "";
+    renderRow(row, note, today);
   }
-  renderConverter(loading);
+  renderConverter();
 }
 
 let timer, lastAttempt = -Infinity, pendingRequest;
@@ -126,8 +139,7 @@ async function refresh() {
     if (!navigator.onLine || !market) throw new Error("Fiyat yanıtı alınamadı.");
     const next = {};
     for (const row of rows) {
-      const group = market?.[row.group];
-      const item = Array.isArray(group) ? group.find(item => item?.code === row.code) : null;
+      const item = Array.isArray(market.currencies) ? market.currencies.find(item => item?.code === row.code) : null;
       const isLatest = validPrice(item) && (!row.last || Date.parse(item.time) >= Date.parse(row.last.time));
       if (isLatest) {
         row.last = { buy: item.buy, sell: item.sell, time: item.time };
@@ -162,7 +174,34 @@ window.addEventListener("offline", () => {
   for (const row of rows) row.current = false;
   render(false, true);
 });
-amount.addEventListener("input", () => renderConverter(Boolean(pendingRequest)));
-unit.addEventListener("change", () => renderConverter(Boolean(pendingRequest)));
+amount.addEventListener("input", renderConverter);
+unit.addEventListener("change", renderConverter);
+
+let haremExpiry, haremSavedAt = -Infinity;
+function saveHaremPrice() {
+  if (!harem.last) return;
+  haremSavedAt = Date.now();
+  try { localStorage.setItem(haremStorageKey, JSON.stringify(harem.last)); } catch {}
+}
+
+function updateHarem(quote, state) {
+  if (quote) {
+    if (!validPrice(quote) || (harem.last && Date.parse(quote.time) < Date.parse(harem.last.time))) return;
+    harem.last = quote;
+    if (Date.now() - haremSavedAt >= haremMaxAge) saveHaremPrice();
+  }
+  clearTimeout(haremExpiry);
+  const remaining = Date.parse(harem.last?.time) + haremMaxAge - Date.now();
+  harem.current = state === "streaming" && remaining > 0;
+  harem.waiting = state === "connecting";
+  if (harem.current) haremExpiry = setTimeout(() => updateHarem(null, "stale"), remaining);
+  const note = harem.current ? "Canlı akış" : harem.last ? "Son alınan fiyat" :
+    harem.waiting ? "Bağlanıyor…" : "Fiyat şu anda alınamıyor";
+  renderRow(harem, note);
+  if (unit.value === harem.code) renderConverter();
+}
+
 render(navigator.onLine);
 schedule();
+window.addEventListener("pagehide", saveHaremPrice);
+watchHarem(updateHarem);

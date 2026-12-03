@@ -6,8 +6,8 @@
 .market-rates tr > :first-child { padding-left: 0; text-align: left; }
 .market-rates tbody tr { border-top: 1px solid var(--line); }
 .market-rates tbody th { font-weight: 620; }
-.market-rates thead, .market-rates time, .rate-note, #rates-status, .rates-footer { color: var(--mute); font-size: .75rem; font-weight: 450; }
-.market-rates time:not([hidden]), .rate-note:not([hidden]) { display: block; }
+.market-rates thead, .market-rates time, .rate-source, .rate-note, #rates-status, .rates-footer { color: var(--mute); font-size: .75rem; font-weight: 450; }
+.market-rates time:not([hidden]), .rate-source, .rate-note:not([hidden]) { display: block; }
 .market-rates td[data-price] { white-space: nowrap; }
 #rates-status { margin: 2px 0 5px; }
 #rates-status[data-waiting="true"]::before {
@@ -25,8 +25,9 @@
   @keyframes rates-pending { from { opacity: .35; } to { opacity: 1; } }
 }
 .rates-footer { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 6px; }
-.rates-footer a { color: inherit; text-underline-offset: 2px; }
-.rates-footer a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rates-footer a { color: inherit; }
+.rates-footer a, .rate-source { text-underline-offset: 2px; }
+.rates-footer a:focus-visible, .rate-source:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .rate-converter { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .converter-fields, .converter-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
 .converter-fields label, .converter-results span { color: var(--mute); font-size: .75rem; }

@@ -7,7 +7,7 @@
 <meta name="description" content="Gram altın, dolar, euro ve sterlin kurlarını gör ve TL karşılığını hesapla.">
 <meta name="theme-color" content="#efede8">
 <link rel="preconnect" href="https://turkishlirarates.com" crossorigin>
-<link rel="modulepreload" href="app.js?v=5">
+<link rel="modulepreload" href="app.js?v=6">
 <link rel="modulepreload" href="/hesapkitap/amounts.js">
 <script>
 window.dkRateRequests = (() => {
@@ -37,9 +37,9 @@ window.dkRateRequests = (() => {
 </script>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <main class="tool currency-tool">
@@ -49,14 +49,10 @@ window.dkRateRequests = (() => {
   </header>
   <section class="market-rates glass" aria-labelledby="rates-title">
     <h2 id="rates-title">Altın ve döviz kurları</h2>
-    <p id="rates-status" role="status" data-waiting="true">Fiyatlar yükleniyor…</p>
+    <p id="rates-status" role="status" data-waiting="true">Döviz fiyatları yükleniyor…</p>
     <table aria-labelledby="rates-title">
       <thead><tr><td></td><th scope="col">Alış</th><th scope="col">Satış</th></tr></thead>
       <tbody>
-        <tr data-rate="XAU_GRAM">
-          <th scope="row">Gram Altın <time hidden></time><small class="rate-note" role="status" hidden></small></th>
-          <td data-price="buy">—</td><td data-price="sell">—</td>
-        </tr>
         <tr data-rate="USD">
           <th scope="row">Dolar/TL <time hidden></time><small class="rate-note" role="status" hidden></small></th>
           <td data-price="buy">—</td><td data-price="sell">—</td>
@@ -69,6 +65,13 @@ window.dkRateRequests = (() => {
           <th scope="row">Sterlin/TL <time hidden></time><small class="rate-note" role="status" hidden></small></th>
           <td data-price="buy">—</td><td data-price="sell">—</td>
         </tr>
+        <tr data-rate="HAREM_GRAM">
+          <th scope="row">Gram Altın
+            <a class="rate-source" href="https://www.haremaltin.com/altin-fiyatlari">Harem Altın</a>
+            <time hidden></time><small class="rate-note" role="status" hidden></small>
+          </th>
+          <td data-price="buy">—</td><td data-price="sell">—</td>
+        </tr>
       </tbody>
     </table>
     <div class="rate-converter">
@@ -77,7 +80,7 @@ window.dkRateRequests = (() => {
         <label>Miktar <input id="rate-amount" type="text" inputmode="decimal" value="1" placeholder="Örn. 1.000,50" maxlength="16"></label>
         <label>Altın veya döviz
           <select id="rate-unit">
-            <option value="XAU_GRAM">Gram Altın</option>
+            <option value="HAREM_GRAM">Gram Altın (Harem)</option>
             <option value="USD">ABD Doları</option>
             <option value="EUR">Euro</option>
             <option value="GBP">Sterlin</option>
@@ -92,7 +95,7 @@ window.dkRateRequests = (() => {
     </div>
     <div class="rates-footer">
       <a href="https://turkishlirarates.com/">Kaynak: TurkishLiraRates</a>
-      <span>Görünürken yaklaşık 60 sn’de bir kontrol</span>
+      <span>Döviz görünürken yaklaşık 60 sn’de bir, altın canlı yayınla güncellenir.</span>
     </div>
   </section>
 </main>

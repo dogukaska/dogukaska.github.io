@@ -173,7 +173,7 @@ test("döviz isteği uygulama betiğini beklemez ve eski fiyatı günceller", as
     script.resolve();
     const dollar = page.locator('[data-rate="USD"] [data-price="sell"]');
     await expect(dollar).toHaveText(/^48,/);
-    await expect(page.locator("#rates-status")).toHaveText("Fiyatlar güncelleniyor…");
+    await expect(page.locator("#rates-status")).toHaveText("Döviz fiyatları güncelleniyor…");
     rates.resolve();
     await expect(dollar).toHaveText(/^50,/);
     await expect(page.locator("#rates-status")).toBeHidden();
