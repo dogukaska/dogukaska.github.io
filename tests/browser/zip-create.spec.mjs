@@ -8,8 +8,23 @@ const JSZip = createRequire(import.meta.url)(resolve(process.env.DK_APPS_ROOT ||
 
 test("ZIP oluşturma Türkçe adları, yinelenen dosyaları ve boş dosyaları korur", async ({ page }) => {
   await page.goto("/dosya/arsiv/");
-  await page.getByRole("link", { name: "ZIP Oluştur" }).click();
   const input = page.getByLabel("Dosya ekle");
+  const appModule = "**/dosya/zip-olustur/app.js?*";
+  let allowModule;
+  const moduleReady = new Promise(resolve => { allowModule = resolve; });
+  await page.route(appModule, async route => {
+    await moduleReady;
+    await route.continue();
+  });
+  const navigation = page.getByRole("link", { name: "ZIP Oluştur" }).click();
+  try {
+    await page.waitForURL("**/dosya/zip-olustur/", { waitUntil: "commit" });
+    await expect(input).toBeDisabled();
+  } finally {
+    allowModule();
+    await navigation;
+  }
+  await expect(input).toBeEnabled();
   await input.setInputFiles([
     { name: "fotoğraf.txt", mimeType: "text/plain", buffer: Buffer.from("İlk dosya") },
     { name: "fotoğraf (2).txt", mimeType: "text/plain", buffer: Buffer.from("Özgün ad") },

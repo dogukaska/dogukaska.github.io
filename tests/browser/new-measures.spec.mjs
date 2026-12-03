@@ -1,6 +1,35 @@
 import { expect } from "@playwright/test";
 import { test } from "./fixtures.mjs";
 
+test("planlama araçları yüklenirken seçilen başlangıç tarihini korur", async ({ page }) => {
+  for (const tool of ["is-gunu", "vardiya"]) {
+    const appModule = `**/plan/${tool}/app.js?*`;
+    let allowModule;
+    const moduleReady = new Promise(resolve => { allowModule = resolve; });
+    await page.route(appModule, async route => {
+      await moduleReady;
+      await route.continue();
+    });
+    try {
+      await page.goto(`/plan/${tool}/`, { waitUntil: "commit" });
+      await page.locator("#start").fill("2026-11-27");
+    } finally {
+      allowModule();
+    }
+    await page.waitForLoadState("load");
+    await expect(page.locator("#start")).toHaveValue("2026-11-27");
+    await page.unroute(appModule);
+    if (tool === "is-gunu") {
+      await page.evaluate(() => localStorage.setItem("dijital-caki-vardiya-1", JSON.stringify({
+        fields: { start: "2026-11-26" },
+      })));
+    } else {
+      await page.reload();
+      await expect(page.locator("#start")).toHaveValue("2026-11-27");
+    }
+  }
+});
+
 async function expectFieldsClear(page) {
   const issues = await page.locator("form").evaluate(form => {
     const container = form.getBoundingClientRect();

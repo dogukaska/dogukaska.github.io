@@ -95,3 +95,4 @@ form.addEventListener("submit", async event => {
     render();
   }
 });
+render();

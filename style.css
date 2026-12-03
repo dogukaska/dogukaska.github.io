@@ -121,12 +121,6 @@ body.catalog-page .page-actions { position: static; margin-inline-start: auto; f
 @media (min-width: 680px) {
   .catalog-page .grid[data-mode="category"] .tool-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
-.category-more {
-  margin-top: 7px; min-height: 34px; padding: 4px 8px; font: inherit; font-size: .8rem;
-  color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: var(--glass); cursor: pointer;
-}
-.category-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
 .catalog-footer {
   max-width: 760px;
   margin: 0 auto;

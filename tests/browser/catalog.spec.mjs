@@ -126,20 +126,23 @@ test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {
   await expect(page.locator("#profile-drawer")).toBeVisible();
 });
 
-test("kategori genişletilir ve arama gizli araçları da bulur", async ({ page }) => {
+test("kategori tüm araçları sırasıyla gösterir ve arama diğer kategorileri de kapsar", async ({ page }) => {
   await page.goto("/");
   const category = await openCategory(page, "Belge ve Kitap");
-  await expect(category.getByRole("link")).toHaveCount(6);
+  const tools = category.getByRole("link");
+  await expect(tools).toHaveCount(14);
+  await expect(tools.first()).toHaveAccessibleName(/Belge Tarayıcı/);
+  await expect(tools.last()).toHaveAccessibleName(/PDF’yi Görsele Çevir/);
   const list = category.getByRole("list");
   expect(await list.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(1);
-  const more = category.getByRole("button", { name: "Diğer araçları gör" });
-  await more.click();
+  await expect(category.getByRole("button", { name: /Diğer araçları gör|Daha az göster/ })).toHaveCount(0);
   await expect(category.getByRole("link", { name: /PDF Ayır/ })).toBeVisible();
-  await category.getByRole("button", { name: "Daha az göster" }).click();
-  await expect(category.getByRole("link")).toHaveCount(6);
-  await page.getByRole("searchbox", { name: "Araç ara" }).fill("filigran");
+  const input = page.getByRole("searchbox", { name: "Araç ara" });
+  await input.fill("filigran");
   await expect(category.getByRole("link", { name: /PDF Filigran/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Görsele Filigran/ })).toBeVisible();
+  await input.fill("");
+  await expect(tools).toHaveCount(14);
 });
 
 test("Dosya Paylaşımı ve Arşiv Açıcı katalogda açılır", async ({ page }) => {
@@ -164,7 +167,6 @@ test("yeni araçlar ilgili kategorilerde açılır", async ({ page }) => {
   ]) {
     const section = await openCategory(page, name);
     const link = section.getByRole("link", { name: title });
-    if (!await link.isVisible()) await section.getByRole("button", { name: "Diğer araçları gör" }).click();
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", href);
   }
@@ -232,13 +234,10 @@ test("Farklı dosya türleri orijinal baytlarla paylaşılır ve ZIP olarak indi
   expect(names).toEqual(["Müşteri belgesi.pdf", "README", "README (2)"]);
 });
 
-test("Hesaplama kategorisi açılır ve gizli araç aramada bulunur", async ({ page }) => {
+test("Hesaplama kategorisi tüm araçları açar ve arama listeyi süzer", async ({ page }) => {
   await page.goto("/");
   const category = await openCategory(page, "Hesaplama");
-  await expect(category.getByRole("link")).toHaveCount(6);
-  await category.getByRole("button", { name: "Diğer araçları gör" }).click();
   await expect(category.getByRole("link")).toHaveCount(14);
-  await category.getByRole("button", { name: "Daha az göster" }).click();
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();

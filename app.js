@@ -1,8 +1,7 @@
 import { CATEGORIES } from "./apps.js?v=20261129a";
 import { icon } from "./icons.js?v=20261129a";
-import { setupCatalogSearch } from "./catalog-search.js?v=20261129a";
+import { setupCatalogSearch } from "./catalog-search.js?v=20261203a";
 
-const visiblePerCategory = 6;
 const pinKey = "dijital-caki-sabitlenenler-v1";
 const defaultPins = ["/belge/", "/qr/oku/"];
 const apps = new Map(CATEGORIES.flatMap(category => category.apps.map(app => [app.url, app])));
@@ -123,27 +122,13 @@ for (const category of CATEGORIES) {
   section.className = "category";
   const list = document.createElement("ul");
   list.className = "tool-list";
-  list.id = "tools-" + category.id;
   list.setAttribute("role", "list");
-  for (const [index, app] of category.apps.entries()) {
+  for (const app of category.apps) {
     const row = toolRow(app);
     row.dataset.search = [category.name, app.name, app.desc, app.terms].join(" ");
-    if (index >= visiblePerCategory) {
-      row.dataset.overflow = "";
-      row.hidden = true;
-    }
     list.append(row);
   }
   section.append(heading, list);
-  if (category.apps.length > visiblePerCategory) {
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "category-more";
-    more.textContent = "Diğer araçları gör";
-    more.setAttribute("aria-expanded", "false");
-    more.setAttribute("aria-controls", list.id);
-    section.append(more);
-  }
   grid.append(section);
 }
 
