@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dosya Sıkıştırıcı · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="/gunluk/style.css?v=1">
+<link rel="stylesheet" href="/tool-links.css?v=20261126b">
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="/theme.js?v=20261126c"></script>
+<script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+<main class="tool daily compressor">
+<header>
+  <a class="back" href="/#dosya">Uygulamalar</a>
+  <h1>Dosya Sıkıştırıcı</h1>
+  <p class="intro">Dosyalarını kayıpsız sıkıştır. İşlem cihazında yapılır.</p>
+</header>
+<nav class="tool-links" aria-label="Dosya araçları"><a href="../arsiv/">Arşiv Açıcı</a></nav>
+<form id="compress-form" class="panel">
+  <div>
+    <label for="compress-files">Dosya seç</label>
+    <input id="compress-files" type="file" multiple required disabled>
+  </div>
+  <div class="row">
+    <button type="submit" class="primary" id="compress-run" disabled>Sıkıştır</button>
+    <button type="button" id="compress-cancel" hidden>İptal</button>
+  </div>
+  <p id="compress-status" role="status"></p>
+  <div id="compress-result" hidden>
+    <p id="compress-summary"></p>
+    <div class="row">
+      <button type="button" class="primary" id="compress-download">Arşivi indir</button>
+      <button type="button" id="compress-zip" hidden>ZIP indir</button>
+    </div>
+  </div>
+</form>
+</main>
+</body>
+</html>
