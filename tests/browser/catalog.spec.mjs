@@ -243,12 +243,12 @@ test("Farklı dosya türleri orijinal baytlarla paylaşılır ve ZIP olarak indi
 test("Hesaplama kategorisi tüm araçları açar ve arama listeyi süzer", async ({ page }) => {
   await page.goto("/");
   const category = await openCategory(page, "Hesaplama");
-  await expect(category.getByRole("link")).toHaveCount(14);
+  await expect(category.getByRole("link")).toHaveCount(19);
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();
   await page.getByRole("link", { name: "Hesaplama araçları" }).click();
-  await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(14);
+  await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(19);
 });
 
 test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {
@@ -280,4 +280,19 @@ test("kopya dosyalar adları farklı olsa da içerikle gruplanır", async ({ pag
   await expect(page.locator("#results")).toBeHidden();
   await page.getByRole("button", { name: "İncele" }).click();
   await expect(page.getByRole("status")).toContainText("0 kopya grubu");
+});
+
+test("bağlantı temizleme ve JSON biçimlendirme özgün değerleri korur", async ({ page }) => {
+  await page.goto("/metin-veri/?arac=baglanti");
+  await page.locator("#first").fill("https://example.org/?utm_medium=sosyal&yer=%C4%B0zmir#harita");
+  await page.locator("#run").click();
+  await expect(page.locator("#output")).toHaveValue("https://example.org/?yer=%C4%B0zmir#harita");
+  await page.goto("/metin-veri/?arac=json");
+  await page.locator("#first").fill('{"kimlik":123456789012345678901}');
+  await page.locator("#run").click();
+  await expect(page.locator("#output")).toHaveValue('{\n  "kimlik": 123456789012345678901\n}');
+  await page.locator("#first").fill('{"eksik":}');
+  await page.locator("#run").click();
+  await expect(page.getByRole("status")).toContainText("Geçersiz JSON");
+  await expect(page.locator("#download")).toBeDisabled();
 });

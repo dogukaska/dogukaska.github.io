@@ -1,4 +1,4 @@
-import { CALCULATORS } from "./hesapkitap/catalog.js?v=2";
+import { CALCULATORS } from "./hesapkitap/catalog.js?v=3";
 
 // Yeni bir bağımsız aracı ilgili kategoriye ekle. icon, icons.js içindeki simge adı.
 export const CATEGORIES = [
@@ -14,6 +14,7 @@ export const CATEGORIES = [
     { name: "Fotoğraf Bilgilerini Temizle", desc: "Konum ve cihaz bilgilerini gör veya sil", terms: "exif xmp metadata gps çekim tarihi gizlilik jpg jpeg üstveri", url: "/foto/bilgileri-temizle/", icon: "image" },
     { name: "Fotoğrafları Birleştir", desc: "Yan yana, alt alta veya ızgarada birleştir", terms: "kolaj collage önce sonra karşılaştırma görseller jpg png", url: "/foto/birlestir/", icon: "image" },
     { name: "Fotoğrafı Kırp ve Döndür", desc: "Kadrajı seç ve paylaşım ölçüsünde indir", terms: "oran kare hikaye hikâye sosyal medya çevir ayna yakınlaştır kırpma", url: "/foto/kadraj/", icon: "scissors" },
+    { name: "Fotoğraftan Renk Paleti", desc: "Baskın renkleri al ve yazı kontrastını ölç", terms: "hex renk seçici palet kontrast erişilebilirlik wcag tasarım", url: "/foto/renk-paleti/", icon: "image" },
   ] },
   { id: "video", name: "Video ve Ses", apps: [
     { name: "Video Araçları", desc: "Ses çıkar, GIF yap", terms: "mp3 wav hareketli resim gif", url: "/video/", icon: "video" },
@@ -21,6 +22,7 @@ export const CATEGORIES = [
     { name: "Metni Seslendir", desc: "Hazır sesle veya ses örneğinle Türkçe metin okut", terms: "tts yapay zeka ses klonlama ses dönüştürme tonlama wav", url: "/video/seslendir/", icon: "waveform" },
     { name: "Sesi Yazıya Çevir", desc: "Türkçe konuşmayı metne çevir", terms: "sesli mesaj konuşma deşifre transkripsiyon mp3 m4a wav mp4 mov webm mkv avi", url: "/video/ses-yaziya/", icon: "file" },
     { name: "Video Düzenle", desc: "Videoyu kırp, sessize al veya MP4 yap", terms: "video kes kırp sessiz sesi kaldır mov mp4 iphone dönüştür", url: "/video/duzenle/", icon: "video" },
+    { name: "Videodan Kare Al", desc: "Seçtiğin anı veya zaman damgalı kare özetini indir", terms: "ekran görüntüsü küçük resim temas sayfası storyboard video önizleme png jpg", url: "/video/kare/", icon: "video" },
   ] },
   { id: "belge", name: "Belge ve Kitap", apps: [
     { name: "Belge Tarayıcı", desc: "Belgeyi tara, düzelt, PDF yap", terms: "kamera tarama pdf kitap", url: "/belge/", icon: "scan" },
@@ -61,6 +63,8 @@ export const CATEGORIES = [
     { name: "Metin Temizleyici", desc: "Fazla boşlukları ve yinelenen satırları kaldır", terms: "liste sırala alfabetik düzenle mükerrer tekilleştir", url: "/metin-veri/?arac=temizle", icon: "note" },
     { name: "Bağlantı ve E-posta Ayıkla", desc: "Metinden adres listesi çıkar", terms: "url link mail adres liste", url: "/metin-veri/?arac=ayikla", icon: "note" },
     { name: "CSV Veri Kontrolü", desc: "Boş hücreleri ve tekrarlanan kayıtları bul", terms: "csv tablo veri kalitesi eksik yinelenen satır", url: "/metin-veri/?arac=tablo", icon: "file" },
+    { name: "JSON Doğrula ve Biçimlendir", desc: "Veriyi denetle, girintile veya tek satıra indir", terms: "json format düzenle geçerli geliştirici sıkıştır minify", url: "/metin-veri/?arac=json", icon: "file" },
+    { name: "Bağlantıyı Temizle", desc: "Paylaşmadan önce takip etiketlerini kaldır", terms: "utm url link takip gizlilik paylaşım sosyal medya", url: "/metin-veri/?arac=baglanti", icon: "note" },
     { name: "İki Metni Karşılaştır", desc: "Metinler arasındaki farkları gör", terms: "diff sürüm belge karşılaştırma değişiklik", url: "/metin-veri/?arac=diff", icon: "note" },
   ] },
   { id: "hesaplama", name: "Hesaplama", apps: CALCULATORS.map(({ id, ...app }) => ({
