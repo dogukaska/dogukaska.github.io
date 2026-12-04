@@ -1,5 +1,5 @@
-import { CATEGORIES } from "./apps.js?v=20261203d";
-import { icon } from "./icons.js?v=20261129a";
+import { CATEGORIES } from "./apps.js?v=20261204tts";
+import { icon } from "./icons.js?v=20261204tts";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261203a";
 
 const pinKey = "dijital-caki-sabitlenenler-v1";
