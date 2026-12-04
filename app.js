@@ -16,32 +16,6 @@ const pinnedSection = document.getElementById("pinned-tools");
 const pinnedList = document.getElementById("pinned-list");
 let pins = loadPins();
 
-const rateStorageKey = "dijital-caki-hazir-kurlar-v1";
-let lastRateAttempt = -Infinity;
-const rateObserver = "IntersectionObserver" in window && !navigator.connection?.saveData
-  ? new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) prepareRates();
-  })
-  : null;
-
-async function prepareRates() {
-  const startedAt = Date.now();
-  if (document.hidden || !navigator.onLine || navigator.connection?.saveData || startedAt - lastRateAttempt < 30_000) return;
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(rateStorageKey));
-    if (cached?.market && startedAt - cached.startedAt >= 0 && startedAt - cached.startedAt < 30_000) return;
-    lastRateAttempt = startedAt;
-    const response = await fetch("https://turkishlirarates.com/data/v1/rates.json", {
-      credentials: "omit", priority: "low", signal: AbortSignal.timeout?.(12_000),
-    });
-    if (!response.ok) return;
-    const { market } = await response.json();
-    if (market?.status !== "down" && Array.isArray(market?.currencies)) {
-      sessionStorage.setItem(rateStorageKey, JSON.stringify({ startedAt, market }));
-    }
-  } catch {}
-}
-
 function loadPins() {
   try {
     const saved = JSON.parse(localStorage.getItem(pinKey));
@@ -83,18 +57,10 @@ function toolRow(app) {
   pin.innerHTML = icon("pin", 16);
   paintPin(pin);
   row.append(link, pin);
-
-  if (app.url === "/doviz/") {
-    link.addEventListener("focus", prepareRates);
-    link.addEventListener("pointerenter", prepareRates);
-    rateObserver?.observe(link);
-  }
   return row;
 }
 
 function renderPins() {
-  const oldRateLink = pinnedList.querySelector('a[href="/doviz/"]');
-  if (oldRateLink) rateObserver?.unobserve(oldRateLink);
   pinnedSection.hidden = !pins.length;
   pinnedList.replaceChildren(...pins.map(url => toolRow(apps.get(url))));
   grid.querySelectorAll("[data-pin]").forEach(paintPin);
