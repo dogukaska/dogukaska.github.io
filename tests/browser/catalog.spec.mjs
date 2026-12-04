@@ -130,9 +130,9 @@ test("kategori tüm araçları sırasıyla gösterir ve arama diğer kategoriler
   await page.goto("/");
   const category = await openCategory(page, "Belge ve Kitap");
   const tools = category.getByRole("link");
-  await expect(tools).toHaveCount(14);
+  await expect(tools).toHaveCount(16);
   await expect(tools.first()).toHaveAccessibleName(/Belge Tarayıcı/);
-  await expect(tools.last()).toHaveAccessibleName(/PDF’yi Görsele Çevir/);
+  await expect(tools.last()).toHaveAccessibleName(/PDF Baskı Düzeni/);
   const list = category.getByRole("list");
   expect(await list.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(1);
   await expect(category.getByRole("button", { name: /Diğer araçları gör|Daha az göster/ })).toHaveCount(0);
@@ -142,7 +142,7 @@ test("kategori tüm araçları sırasıyla gösterir ve arama diğer kategoriler
   await expect(category.getByRole("link", { name: /PDF Filigran/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Görsele Filigran/ })).toBeVisible();
   await input.fill("");
-  await expect(tools).toHaveCount(14);
+  await expect(tools).toHaveCount(16);
 });
 
 test("Dosya Paylaşımı ve Arşiv Açıcı katalogda açılır", async ({ page }) => {
@@ -161,6 +161,11 @@ test("yeni araçlar ilgili kategorilerde açılır", async ({ page }) => {
     ["Fotoğraf", /Fotoğraf Bilgilerini Temizle/, "/foto/bilgileri-temizle/"],
     ["Fotoğraf", /Fotoğrafları Birleştir/, "/foto/birlestir/"],
     ["Belge ve Kitap", /PDF’yi Görsele Çevir/, "/belge/gorsele-cevir/"],
+    ["Fotoğraf", /Fotoğrafı Kırp ve Döndür/, "/foto/kadraj/"],
+    ["Belge ve Kitap", /PDF’den Metin Çıkar/, "/belge/pdf-araclari/?arac=metin"],
+    ["Belge ve Kitap", /PDF Baskı Düzeni/, "/belge/pdf-araclari/?arac=baski"],
+    ["Dosya", /Kopya Dosyaları Bul/, "/dosya/kopya-bul/"],
+    ["Metin ve Veri", /CSV Veri Kontrolü/, "/metin-veri/?arac=tablo"],
     ["Dosya", /ZIP Oluştur/, "/dosya/zip-olustur/"],
     ["Dosya", /CSV ↔ Excel/, "/metin-veri/excel/"],
     ["Video ve Ses", /Video Düzenle/, "/video/duzenle/"],
@@ -238,12 +243,12 @@ test("Farklı dosya türleri orijinal baytlarla paylaşılır ve ZIP olarak indi
 test("Hesaplama kategorisi tüm araçları açar ve arama listeyi süzer", async ({ page }) => {
   await page.goto("/");
   const category = await openCategory(page, "Hesaplama");
-  await expect(category.getByRole("link")).toHaveCount(14);
+  await expect(category.getByRole("link")).toHaveCount(19);
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();
   await page.getByRole("link", { name: "Hesaplama araçları" }).click();
-  await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(14);
+  await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(19);
 });
 
 test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {
@@ -256,4 +261,38 @@ test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", as
   await input.fill("barkod");
   await expect(page.getByRole("link", { name: /Barkod Oluştur/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /CSV ↔ Excel/ })).toBeHidden();
+});
+
+test("kopya dosyalar adları farklı olsa da içerikle gruplanır", async ({ page }) => {
+  await page.goto("/dosya/kopya-bul/");
+  const bytes = Buffer.alloc(1024 * 1024 + 1, 65);
+  const changed = Buffer.from(bytes);
+  changed[changed.length - 1] = 66;
+  const file = (name, buffer) => ({ name, buffer, mimeType: "application/octet-stream" });
+  await page.getByLabel("Dosyaları seç").setInputFiles([
+    file("ilk.bin", bytes), file("kopya.bin", bytes), file("ayri.bin", changed),
+    file("bos.txt", Buffer.alloc(0)), file("bos-kopya.txt", Buffer.alloc(0)),
+  ]);
+  await page.getByRole("button", { name: "İncele" }).click();
+  await expect(page.getByRole("status")).toContainText("2 kopya grubu");
+  await expect(page.locator("#groups li")).toHaveText(["ilk.bin", "kopya.bin", "bos.txt", "bos-kopya.txt"]);
+  await page.getByLabel("Dosyaları seç").setInputFiles([file("tek.txt", Buffer.from("Merhaba"))]);
+  await expect(page.locator("#results")).toBeHidden();
+  await page.getByRole("button", { name: "İncele" }).click();
+  await expect(page.getByRole("status")).toContainText("0 kopya grubu");
+});
+
+test("bağlantı temizleme ve JSON biçimlendirme özgün değerleri korur", async ({ page }) => {
+  await page.goto("/metin-veri/?arac=baglanti");
+  await page.locator("#first").fill("https://example.org/?utm_medium=sosyal&yer=%C4%B0zmir#harita");
+  await page.locator("#run").click();
+  await expect(page.locator("#output")).toHaveValue("https://example.org/?yer=%C4%B0zmir#harita");
+  await page.goto("/metin-veri/?arac=json");
+  await page.locator("#first").fill('{"kimlik":123456789012345678901}');
+  await page.locator("#run").click();
+  await expect(page.locator("#output")).toHaveValue('{\n  "kimlik": 123456789012345678901\n}');
+  await page.locator("#first").fill('{"eksik":}');
+  await page.locator("#run").click();
+  await expect(page.getByRole("status")).toContainText("Geçersiz JSON");
+  await expect(page.locator("#download")).toBeDisabled();
 });
