@@ -419,6 +419,9 @@ test("koliler sayfada başlığın yanına taşınır, köşeden döner ve deste
   await expect(box(1)).toHaveAttribute("opacity", "0.36");
 });
 
+const haremSocket = "wss://hrmsocketonly.haremaltin.com/socket.io/?*";
+const useRestRates = page => page.routeWebSocket(haremSocket, socket => socket.close());
+
 test("Harem gram altını canlı günceller, bağlantı kesilince son fiyatı korur", async ({ page }) => {
   const now = new Date("2026-12-03T10:15:10Z");
   await page.clock.install({ time: now });
@@ -433,7 +436,7 @@ test("Harem gram altını canlı günceller, bağlantı kesilince son fiyatı ko
   let connection;
   let connected = 0;
   let pong = false;
-  await page.routeWebSocket("wss://hrmsocketonly.haremaltin.com/socket.io/?*", socket => {
+  await page.routeWebSocket(haremSocket, socket => {
     connection = socket;
     socket.onMessage(message => {
       if (message === "40") {
@@ -455,7 +458,7 @@ test("Harem gram altını canlı günceller, bağlantı kesilince son fiyatı ko
   await page.goto("/doviz/");
   await expect.poll(() => connected).toBe(1);
   await expect.poll(() => pong).toBe(true);
-  await expect(page.locator("tbody [data-rate]")).toHaveCount(4);
+  await expect(page.locator(".market-rates > table tbody [data-rate]")).toHaveCount(4);
   await expect(page.locator('[data-rate="XAU_GRAM"]')).toHaveCount(0);
   const gold = page.locator('[data-rate="HAREM_GRAM"]');
   const sell = gold.locator('[data-price="sell"]');
@@ -489,7 +492,78 @@ test("Harem gram altını canlı günceller, bağlantı kesilince son fiyatı ko
   await expect(page.locator("#rate-cost")).toHaveText("50,00 TL");
 });
 
+test("Harem döviz kurları canlıyken tercih edilir ve bağlantı kesilince kaynak doğru gösterilir", async ({ page }) => {
+  const now = new Date("2026-12-04T10:15:12Z");
+  await page.clock.install({ time: now });
+  await page.route("https://turkishlirarates.com/data/v1/rates.json", route => route.fulfill({
+    json: { market: {
+      status: "live",
+      currencies: [
+        { code: "USD", buy: 46, sell: 47, time: now.toISOString(), fresh: true },
+        { code: "EUR", buy: 52, sell: 53, time: now.toISOString(), fresh: true },
+        { code: "GBP", buy: 62, sell: 63, time: now.toISOString(), fresh: true },
+      ],
+    } },
+    headers: { "access-control-allow-origin": "*" },
+  }));
+
+  let socket;
+  await page.routeWebSocket(haremSocket, connection => {
+    connection.onMessage(message => {
+      if (message === "40") {
+        socket = connection;
+        socket.send("40{}");
+      }
+    });
+    connection.send("0{}");
+  });
+  const send = (quotes, clock = "13:15:12") => socket.send("42" + JSON.stringify(["price_changed", {
+    data: Object.fromEntries(Object.entries(quotes).map(([symbol, [alis, satis]]) => [symbol, {
+      alis, satis, tarih: "04-12-2026 " + clock,
+    }])),
+  }]));
+  const rate = code => page.locator(`[data-rate="${code}"]`);
+  const sell = code => rate(code).locator('[data-price="sell"]');
+  const note = code => rate(code).locator(".rate-note");
+
+  await page.goto("/doviz/");
+  await expect(sell("USD")).toHaveText("47,00 TL");
+  await expect(note("USD")).toContainText("TurkishLiraRates");
+  await expect.poll(() => Boolean(socket)).toBe(true);
+
+  send({
+    USDTRY: ["49.99", "50.2500"], EURTRY: [55.13, 55.25], GBPTRY: [64.66, 65.25],
+    CHFTRY: [61.12, 62.34], JPYTRY: [0.3395, 0.3542], EURUSD: [1.1222, 1.1251],
+  });
+  await expect(sell("USD")).toHaveText("50,25 TL");
+  await expect(sell("EUR")).toHaveText("55,25 TL");
+  await expect(sell("GBP")).toHaveText("65,25 TL");
+  await expect(note("USD")).toContainText("Harem");
+  await expect(rate("USD").locator("time")).toHaveText("13:15:12 TSİ");
+  await page.locator("#more-rates summary").click();
+  await expect(sell("CHF")).toHaveText("62,34 TL");
+  await expect(sell("JPY")).toHaveText("0,3542 TL");
+  await expect(page.locator('#rate-unit option[value="EURUSD"]')).toHaveCount(0);
+  await page.locator("#rate-unit").selectOption("CHF");
+  await page.locator("#rate-amount").fill("10,50");
+  await expect(page.locator("#rate-cost")).toHaveText("654,57 TL");
+  await expect(page.locator("#rate-value")).toHaveText("641,76 TL");
+
+  send({ USDTRY: [90, 100] }, "13:15:11");
+  send({ USDTRY: [99, 80], EURTRY: [55.19, 55.35] }, "13:15:13");
+  await expect(sell("EUR")).toHaveText("55,35 TL");
+  await expect(sell("USD")).toHaveText("50,25 TL");
+
+  await socket.close({ code: 1011 });
+  await expect(sell("USD")).toHaveText("47,00 TL");
+  await expect(note("USD")).toContainText("TurkishLiraRates");
+  await expect(sell("CHF")).toHaveText("62,34 TL");
+  await expect(note("CHF")).toContainText("Son alınan fiyat");
+  await expect(page.locator("#converter-note")).toContainText("Son alınan fiyat");
+});
+
 test("döviz yükleme durumunu hemen gösterir ve fiyat geldiğinde gizler", async ({ page }) => {
+  await useRestRates(page);
   const pending = Promise.withResolvers();
   await page.route("https://turkishlirarates.com/data/v1/rates.json", async route => {
     await pending.promise;
@@ -510,6 +584,7 @@ test("döviz yükleme durumunu hemen gösterir ve fiyat geldiğinde gizler", asy
 });
 
 test("döviz güncellemesi gecikirse taze önbellek de anında kullanılır", async ({ page }) => {
+  await useRestRates(page);
   await page.addInitScript(() => {
     localStorage.setItem("dijital-caki-piyasa-fiyatlari-v1", JSON.stringify({
       USD: { buy: 47, sell: 48, time: new Date().toISOString() },
@@ -533,6 +608,7 @@ test("döviz güncellemesi gecikirse taze önbellek de anında kullanılır", as
 });
 
 test("döviz çevirici Türkçe binlik gruplarını ondalık sayı sanmaz", async ({ page }) => {
+  await useRestRates(page);
   await page.route("https://turkishlirarates.com/data/v1/rates.json", route => route.fulfill({
     json: { market: { status: "live", currencies: [
       { code: "USD", buy: 49, sell: 50, time: new Date().toISOString(), fresh: true },
@@ -557,6 +633,7 @@ test("döviz çevirici Türkçe binlik gruplarını ondalık sayı sanmaz", asyn
 });
 
 test("döviz bağlantı kesilirken bekleyen isteği iptal eder ve yeniden bağlanınca yeniler", async ({ page }) => {
+  await useRestRates(page);
   const stalled = Promise.withResolvers();
   const url = "https://turkishlirarates.com/data/v1/rates.json";
   let requests = 0;
@@ -591,6 +668,7 @@ test("döviz bağlantı kesilirken bekleyen isteği iptal eder ve yeniden bağla
 });
 
 test("katalogdan hazırlanan kur verisi çevirici açılınca yeniden indirilmez", async ({ page }) => {
+  await useRestRates(page);
   const urls = "https://turkishlirarates.com/data/v1/rates.json";
   const time = new Date().toISOString();
   let requests = 0;
@@ -616,6 +694,7 @@ test("katalogdan hazırlanan kur verisi çevirici açılınca yeniden indirilmez
 });
 
 test("eski hazırlanmış kur yerine çevirici doğrudan yeni fiyat ister", async ({ page }) => {
+  await useRestRates(page);
   await page.addInitScript(() => {
     sessionStorage.setItem("dijital-caki-hazir-kurlar-v1", JSON.stringify({
       startedAt: Date.now() - 31_000,

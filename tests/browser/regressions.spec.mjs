@@ -141,6 +141,7 @@ test("geciken CSV okuması yeni metni ezmez", async ({ page }) => {
 });
 
 test("döviz isteği uygulama betiğini beklemez ve eski fiyatı günceller", async ({ page }) => {
+  await page.routeWebSocket("wss://hrmsocketonly.haremaltin.com/socket.io/?*", socket => socket.close());
   const ratesUrl = "https://turkishlirarates.com/data/v1/rates.json";
   const script = Promise.withResolvers();
   const rates = Promise.withResolvers();
@@ -185,6 +186,7 @@ test("döviz isteği uygulama betiğini beklemez ve eski fiyatı günceller", as
 });
 
 test("gelecek tarihli kur önbelleği güncel veriyi engellemez", async ({ page }) => {
+  await page.routeWebSocket("wss://hrmsocketonly.haremaltin.com/socket.io/?*", socket => socket.close());
   await page.addInitScript(() => {
     localStorage.setItem("dijital-caki-piyasa-fiyatlari-v1", JSON.stringify({
       USD: { buy: 800, sell: 801, time: "2099-01-01T12:00:00+03:00" },
