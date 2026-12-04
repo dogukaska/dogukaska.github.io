@@ -2,6 +2,33 @@ const stream = "wss://hrmsocketonly.haremaltin.com/socket.io/?EIO=4&transport=we
 const quoteDate = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 const initialRetry = 1_500;
 
+export const haremCurrencyCodes = Object.freeze([
+  "USD", "EUR", "GBP", "CHF", "AUD", "CAD", "SAR", "JPY",
+  "JOD", "OMR", "KWD", "ILS", "MAD", "SEK", "DKK", "NOK",
+]);
+
+const symbols = [
+  ...haremCurrencyCodes.map(code => [code, `${code}TRY`]),
+  ["HAREM_GRAM", "KULCEALTIN"],
+];
+
+function quoteNumber(value) {
+  return typeof value === "string" && /^\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+}
+
+function readQuote(quote) {
+  const match = typeof quote?.tarih === "string" && quote.tarih.match(quoteDate);
+  if (!match) return;
+  const buy = quoteNumber(quote.alis);
+  const sell = quoteNumber(quote.satis);
+  if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell < buy) return;
+  const [, day, month, year, clock] = match;
+  const stamp = `${year}-${month}-${day}T${clock}`;
+  const calendarDate = new Date(`${stamp}Z`);
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 19) !== stamp) return;
+  return { buy, sell, time: `${stamp}+03:00` };
+}
+
 export function watchHarem(update) {
   let socket, reconnectTimer, idleTimer;
   let retryDelay = initialRetry;
@@ -43,14 +70,16 @@ export function watchHarem(update) {
         let packet;
         try { packet = JSON.parse(data.slice(2)); } catch { return; }
         if (!Array.isArray(packet) || packet[0] !== "price_changed") return;
-        const gram = packet[1]?.data?.KULCEALTIN;
-        const match = typeof gram?.tarih === "string" && gram.tarih.match(quoteDate);
-        if (!match || !Number.isFinite(gram.alis) || !Number.isFinite(gram.satis) ||
-            gram.alis <= 0 || gram.satis < gram.alis) return;
-        const [, day, month, year, clock] = match;
-        const time = `${year}-${month}-${day}T${clock}+03:00`;
+        const prices = packet[1]?.data;
+        if (!prices) return;
+        const quotes = {};
+        for (const [code, symbol] of symbols) {
+          const quote = readQuote(prices[symbol]);
+          if (quote) quotes[code] = quote;
+        }
+        if (!Object.keys(quotes).length) return;
         retryDelay = initialRetry;
-        update({ buy: gram.alis, sell: gram.satis, time }, "streaming");
+        update(quotes, "streaming");
       }
     });
   }
