@@ -17,6 +17,7 @@ export const CATEGORIES = [
   { id: "video", name: "Video ve Ses", apps: [
     { name: "Video Araçları", desc: "Ses çıkar, GIF yap", terms: "mp3 wav hareketli resim gif", url: "/video/", icon: "video" },
     { name: "Ses Kırp", desc: "Bir bölümü seç ve MP3 veya WAV indir", terms: "ses kes ses düzenle", url: "/video/ses-kirp/", icon: "scissors" },
+    { name: "Metni Seslendir", desc: "Hazır sesle veya ses örneğinle Türkçe metin okut", terms: "tts yapay zeka ses klonlama ses dönüştürme tonlama wav", url: "/video/seslendir/", icon: "waveform" },
     { name: "Sesi Yazıya Çevir", desc: "Türkçe konuşmayı metne çevir", terms: "sesli mesaj konuşma deşifre transkripsiyon mp3 m4a wav mp4 mov webm mkv avi", url: "/video/ses-yaziya/", icon: "file" },
     { name: "Video Düzenle", desc: "Videoyu kırp, sessize al veya MP4 yap", terms: "video kes kırp sessiz sesi kaldır mov mp4 iphone dönüştür", url: "/video/duzenle/", icon: "video" },
   ] },

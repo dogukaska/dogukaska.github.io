@@ -164,6 +164,7 @@ test("yeni araçlar ilgili kategorilerde açılır", async ({ page }) => {
     ["Dosya", /ZIP Oluştur/, "/dosya/zip-olustur/"],
     ["Dosya", /CSV ↔ Excel/, "/metin-veri/excel/"],
     ["Video ve Ses", /Video Düzenle/, "/video/duzenle/"],
+    ["Video ve Ses", /Metni Seslendir/, "/video/seslendir/"],
   ]) {
     const section = await openCategory(page, name);
     const link = section.getByRole("link", { name: title });
