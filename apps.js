@@ -19,6 +19,7 @@ export const CATEGORIES = [
     { name: "Ses Kırp", desc: "Bir bölümü seç ve MP3 veya WAV indir", terms: "ses kes ses düzenle", url: "/video/ses-kirp/", icon: "scissors" },
     { name: "Sesi Yazıya Çevir", desc: "Türkçe konuşmayı metne çevir", terms: "sesli mesaj konuşma deşifre transkripsiyon mp3 m4a wav mp4 mov webm mkv avi", url: "/video/ses-yaziya/", icon: "file" },
     { name: "Video Düzenle", desc: "Videoyu kırp, sessize al veya MP4 yap", terms: "video kes kırp sessiz sesi kaldır mov mp4 iphone dönüştür", url: "/video/duzenle/", icon: "video" },
+    { name: "Harfiyen", desc: "Türkçe yazıya döküm ve video altyazısı", terms: "otomatik altyazı srt vtt türkçe transkript zaman kodu karaoke harfiyen", url: "/video/harfiyen/", icon: "video" },
   ] },
   { id: "belge", name: "Belge ve Kitap", apps: [
     { name: "Belge Tarayıcı", desc: "Belgeyi tara, düzelt, PDF yap", terms: "kamera tarama pdf kitap", url: "/belge/", icon: "scan" },
