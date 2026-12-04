@@ -30,12 +30,13 @@ function readQuote(quote) {
 }
 
 export function watchHarem(update) {
-  let socket, reconnectTimer, idleTimer;
+  let socket, reconnectTimer, firstPriceTimer, idleTimer;
   let retryDelay = initialRetry;
   const active = () => navigator.onLine && !document.hidden;
 
   function disconnect() {
     clearTimeout(reconnectTimer);
+    clearTimeout(firstPriceTimer);
     clearTimeout(idleTimer);
     const previous = socket;
     socket = null;
@@ -54,7 +55,7 @@ export function watchHarem(update) {
     if (socket || !active()) return;
     update(null, "connecting");
     const connection = socket = new WebSocket(stream);
-    idleTimer = setTimeout(reconnect, 12_000);
+    firstPriceTimer = setTimeout(reconnect, 12_000);
     connection.addEventListener("close", () => {
       if (socket === connection) reconnect();
     });
@@ -78,6 +79,7 @@ export function watchHarem(update) {
           if (quote) quotes[code] = quote;
         }
         if (!Object.keys(quotes).length) return;
+        clearTimeout(firstPriceTimer);
         retryDelay = initialRetry;
         update(quotes, "streaming");
       }

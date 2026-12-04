@@ -10,9 +10,7 @@ Kataloğun iki sütunlu görünümü ve açılır araç listeleri OpenAI Codex d
 
 Ev araçlarının kataloğa eklenmesi, Tarif Kartı bağlantısının taşınması ve tarayıcı testleri OpenAI Codex desteğiyle yapıldı.
 
-Döviz ve Altın Çevirici’nin erken fiyat isteği, yükleme durumu ve tarayıcı testleri OpenAI Codex desteğiyle geliştirildi.
-
-Harem Altın’ın canlı döviz kurları, yedek kaynak geçişi ve tarayıcı denetimleri OpenAI Codex desteğiyle eklendi.
+Döviz ve Altın Çevirici’nin Harem Altın canlı yayın bağlantısı, yükleme durumu ve tarayıcı testleri OpenAI Codex desteğiyle geliştirildi.
 
 Dosya Paylaşımı aracının katalog ve tarayıcı testleri OpenAI Codex desteğiyle güncellendi.
 

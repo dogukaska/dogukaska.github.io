@@ -6,40 +6,13 @@
 <title>Döviz ve Altın Çevirici · Dijital Çakı</title>
 <meta name="description" content="Harem Altın’ın gram altın ve döviz alış satış kurlarını takip et, TL karşılığını hesapla.">
 <meta name="theme-color" content="#efede8">
-<link rel="preconnect" href="https://turkishlirarates.com" crossorigin>
-<link rel="modulepreload" href="app.js?v=7">
+<link rel="modulepreload" href="app.js?v=8">
 <link rel="modulepreload" href="/hesapkitap/amounts.js">
-<script>
-window.dkRateRequests = (() => {
-  const url = "https://turkishlirarates.com/data/v1/rates.json";
-  function prepared() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem("dijital-caki-hazir-kurlar-v1"));
-      const age = Date.now() - saved?.startedAt;
-      if (age >= 0 && age < 30_000 && saved.market) {
-        return { startedAt: saved.startedAt, result: Promise.resolve(saved), cancel() {} };
-      }
-    } catch {}
-  }
-  function start() {
-    const startedAt = Date.now();
-    const controller = new AbortController();
-    const cancel = () => controller.abort();
-    const timer = setTimeout(cancel, 12_000);
-    const result = fetch(url, { signal: controller.signal, credentials: "omit" })
-      .then(response => response.ok ? response.json() : null)
-      .catch(() => null)
-      .finally(() => clearTimeout(timer));
-    return { startedAt, result, cancel };
-  }
-  return { start, initial: navigator.onLine ? prepared() ?? start() : undefined };
-})();
-</script>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
 <link rel="stylesheet" href="style.css?v=4">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </head>
 <body>
 <main class="tool currency-tool">
@@ -49,7 +22,7 @@ window.dkRateRequests = (() => {
   </header>
   <section class="market-rates glass" aria-labelledby="rates-title">
     <h2 id="rates-title">Altın ve döviz kurları</h2>
-    <p id="rates-status" role="status" data-waiting="true">Döviz fiyatları yükleniyor…</p>
+    <p id="rates-status" role="status" data-waiting="true">Harem fiyatları yükleniyor…</p>
     <table aria-labelledby="rates-title">
       <thead><tr><td></td><th scope="col">Alış</th><th scope="col">Satış</th></tr></thead>
       <tbody>
@@ -108,7 +81,6 @@ window.dkRateRequests = (() => {
     </template>
     <div class="rates-footer">
       <a href="https://canlipiyasalar.haremaltin.com/">Harem Altın canlı piyasalar</a>
-      <a href="https://turkishlirarates.com/">Yedek kaynak · TurkishLiraRates</a>
     </div>
   </section>
 </main>
