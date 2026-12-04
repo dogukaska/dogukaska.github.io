@@ -13,6 +13,7 @@ export const CATEGORIES = [
     { name: "Fotoğraf Baskı Boyutu", desc: "Piksel ve santimetre arasında hesapla", terms: "baskı fotoğraf ölçü ppi dpi piksel çözünürlük", url: "/foto/baski-boyutu/", icon: "image" },
     { name: "Fotoğraf Bilgilerini Temizle", desc: "Konum ve cihaz bilgilerini gör veya sil", terms: "exif xmp metadata gps çekim tarihi gizlilik jpg jpeg üstveri", url: "/foto/bilgileri-temizle/", icon: "image" },
     { name: "Fotoğrafları Birleştir", desc: "Yan yana, alt alta veya ızgarada birleştir", terms: "kolaj collage önce sonra karşılaştırma görseller jpg png", url: "/foto/birlestir/", icon: "image" },
+    { name: "Fotoğrafı Kırp ve Döndür", desc: "Kadrajı seç ve paylaşım ölçüsünde indir", terms: "oran kare hikaye hikâye sosyal medya çevir ayna yakınlaştır kırpma", url: "/foto/kadraj/", icon: "scissors" },
   ] },
   { id: "video", name: "Video ve Ses", apps: [
     { name: "Video Araçları", desc: "Ses çıkar, GIF yap", terms: "mp3 wav hareketli resim gif", url: "/video/", icon: "video" },
@@ -33,9 +34,11 @@ export const CATEGORIES = [
     { name: "PDF Formlar", desc: "Form oluştur veya doldur", terms: "pdf form metin kutu onay radyo liste", url: "/belge/pdf-araclari/?arac=form", icon: "file" },
     { name: "PDF Filigran", desc: "Metin veya logo ekle", terms: "pdf filigran metin görsel şeffaflık", url: "/belge/pdf-araclari/?arac=filigran", icon: "file" },
     { name: "PDF İmzala", desc: "İmzanı çiz ve ekle", terms: "pdf imza belge çiz", url: "/belge/pdf-araclari/?arac=imza", icon: "file" },
-    { name: "PDF Ayır", desc: "Sayfa aralıklarını ayır", terms: "pdf böl ayıkla sayfa aralığı zip", url: "/belge/pdf-araclari/?arac=ayir", icon: "scissors" },
+    { name: "PDF Ayır", desc: "Aralığa veya sayfa sayısına göre böl", terms: "pdf böl ayıkla sayfa aralığı zip", url: "/belge/pdf-araclari/?arac=ayir", icon: "scissors" },
     { name: "PDF Birleştir", desc: "PDF’leri sıralayıp birleştir", terms: "pdf birleştir sayfa düzenle", url: "/belge/pdf/?arac=birlestir", icon: "file" },
     { name: "PDF’yi Görsele Çevir", desc: "Sayfaları JPG veya PNG olarak indir", terms: "pdf to image jpg png jpeg resim görsel zip dışa aktar sayfa", url: "/belge/gorsele-cevir/", icon: "image" },
+    { name: "PDF’den Metin Çıkar", desc: "Seçtiğin sayfaların yazısını TXT olarak al", terms: "pdf yazı kopyala metin ayıkla sayfa aralığı", url: "/belge/pdf-araclari/?arac=metin", icon: "file" },
+    { name: "PDF Baskı Düzeni", desc: "Bir A4 yaprağına iki veya dört sayfa yerleştir", terms: "pdf kağıt çıktı yazdır çoklu sayfa baskı", url: "/belge/pdf-araclari/?arac=baski", icon: "file" },
   ] },
   { id: "takip", name: "Takip", apps: [
     { name: "Döviz ve Altın Çevirici", desc: "Altın, dolar, euro ve sterlin kurlarını gör, TL karşılığını hesapla", terms: "gram altın alış satış avro dolar/tl usd/try euro/tl avro/tl eur/try sterlin/tl gbp/try", url: "/doviz/", icon: "exchange" },
@@ -50,7 +53,15 @@ export const CATEGORIES = [
     { name: "Arşiv Açıcı", desc: "ZIP, RAR ve 7z dosyalarının içini aç", terms: "arşiv sıkıştırma çıkart unzip winrar parola", url: "/dosya/arsiv/", icon: "file" },
     { name: "Dosya Sıkıştırıcı", desc: "Dosyaları kendi biçiminde veya arşiv olarak kayıpsız sıkıştır", terms: "dosya küçült sıkıştırma zip tar xz lzma arşiv kayıpsız pdf png word excel powerpoint epub", url: "/dosya/sikistir/", icon: "file" },
     { name: "ZIP Oluştur", desc: "Dosyaları tek arşive topla", terms: "zip sıkıştır paketle arşiv dosyalar arşivleme", url: "/dosya/zip-olustur/", icon: "file" },
+    { name: "Kopya Dosyaları Bul", desc: "Aynı içerikli dosyaları ve kapladıkları alanı gör", terms: "yinelenen mükerrer kopya dosya klasör karşılaştır disk boyut büyük dosyalar", url: "/dosya/kopya-bul/", icon: "file" },
     { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo", url: "/metin-veri/excel/", icon: "file" },
+  ] },
+  { id: "metin-veri", name: "Metin ve Veri", apps: [
+    { name: "Kelime ve Karakter Sayacı", desc: "Yazının uzunluğunu ölç", terms: "kelime sözcük karakter okuma süresi harf sayısı", url: "/metin-veri/?arac=sayac", icon: "note" },
+    { name: "Metin Temizleyici", desc: "Fazla boşlukları ve yinelenen satırları kaldır", terms: "liste sırala alfabetik düzenle mükerrer tekilleştir", url: "/metin-veri/?arac=temizle", icon: "note" },
+    { name: "Bağlantı ve E-posta Ayıkla", desc: "Metinden adres listesi çıkar", terms: "url link mail adres liste", url: "/metin-veri/?arac=ayikla", icon: "note" },
+    { name: "CSV Veri Kontrolü", desc: "Boş hücreleri ve tekrarlanan kayıtları bul", terms: "csv tablo veri kalitesi eksik yinelenen satır", url: "/metin-veri/?arac=tablo", icon: "file" },
+    { name: "İki Metni Karşılaştır", desc: "Metinler arasındaki farkları gör", terms: "diff sürüm belge karşılaştırma değişiklik", url: "/metin-veri/?arac=diff", icon: "note" },
   ] },
   { id: "hesaplama", name: "Hesaplama", apps: CALCULATORS.map(({ id, ...app }) => ({
     ...app, url: "/hesapkitap/?arac=" + id,
