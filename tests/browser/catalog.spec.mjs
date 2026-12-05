@@ -98,6 +98,8 @@ test("Harfiyen katalogdan aynı site içinde açılır ve özgün kaynağı gös
   const studio = page.locator('iframe[title="Harfiyen stüdyosu"]');
   await expect(studio).toHaveAttribute("src", "./studyo/");
   await expect(studio.contentFrame().locator('input[type="file"]').first()).toBeAttached();
+  await page.getByRole("link", { name: /Uygulamalar/ }).click();
+  await expect(page).toHaveURL(/\/#video$/);
 });
 
 test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili araçları açar", async ({ page }) => {
