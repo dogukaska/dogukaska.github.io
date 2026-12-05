@@ -1,12 +1,12 @@
-import { CATEGORIES } from "./apps.js?v=20261204b";
-import { icon } from "./icons.js?v=20261129a";
+import { CATEGORIES } from "./apps.js?v=20261205harfiyen";
+import { icon } from "./icons.js?v=20261204tools2";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261203a";
 
 const pinKey = "dijital-caki-sabitlenenler-v1";
 const defaultPins = ["/belge/", "/qr/oku/"];
 const apps = new Map(CATEGORIES.flatMap(category => category.apps.map(app => [app.url, app])));
 const categoryIcons = {
-  not: "note", foto: "image", video: "video", belge: "scan", takip: "exchange",
+  not: "note", "metin-veri": "note", foto: "image", video: "video", belge: "scan", takip: "exchange",
   kod: "qr", dosya: "file", hesaplama: "calculator", ev: "house", plan: "calendar",
 };
 const catalog = document.getElementById("catalog");

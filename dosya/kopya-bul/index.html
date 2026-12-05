@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kopya Dosyaları Bul · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<script src="/theme.js?v=20261126c"></script>
+<script type="module" src="./app.js?v=1"></script>
+<style>
+#groups li, #largest li {overflow-wrap:anywhere}
+#groups ul, #largest {padding-inline-start:1.4rem}
+#progress {width:100%}
+</style>
+</head>
+<body>
+<main class="tool">
+<header>
+<a class="back" href="/#dosya">Uygulamalar</a>
+<h1>Kopya Dosyaları Bul</h1>
+<p class="intro">Dosyaları içeriğine göre karşılaştır. Farklı adla kaydedilmiş kopyaları ve en çok yer kaplayan dosyaları gör. Dosyaların cihazında kalır.</p>
+</header>
+<section class="panel">
+<div class="dual">
+<label>Dosyaları seç<input id="files" type="file" multiple></label>
+<label id="folder-label" hidden>Klasör seç<input id="folder" type="file" webkitdirectory multiple></label>
+</div>
+<p id="selection"></p>
+<div class="row"><button class="primary" id="run" disabled>İncele</button><button id="cancel" hidden>Durdur</button></div>
+<progress id="progress" hidden aria-label="Karşılaştırma ilerlemesi"></progress>
+<p role="status" id="status"></p>
+</section>
+<section class="panel" id="results" hidden>
+<h2>Aynı içerikli dosyalar</h2>
+<div id="groups"></div>
+<details><summary>En büyük 10 dosya</summary><ol id="largest"></ol></details>
+</section>
+</main>
+</body></html>
