@@ -87,6 +87,21 @@ test("arama her kategoride çalışır ve Escape kategori görünümünü geri g
   await expect(page.locator("#no-tools")).toBeHidden();
 });
 
+test("Harfiyen katalogdan aynı site içinde açılır ve özgün kaynağı gösterir", async ({ page }) => {
+  await page.goto("/");
+  const video = await openCategory(page, "Video ve Ses");
+  const harfiyen = video.getByRole("link", { name: /Harfiyen/ });
+  await expect(harfiyen).toHaveAttribute("href", "/video/harfiyen/");
+  await harfiyen.click();
+  await expect(page).toHaveURL(/\/video\/harfiyen\/$/);
+  await expect(page.getByRole("link", { name: /Kaynak kodu/ })).toHaveAttribute("href", "https://github.com/ozcancelik/harfiyen");
+  const studio = page.locator('iframe[title="Harfiyen stüdyosu"]');
+  await expect(studio).toHaveAttribute("src", "./studyo/");
+  await expect(studio.contentFrame().locator('input[type="file"]').first()).toBeAttached();
+  await page.getByRole("link", { name: /Uygulamalar/ }).click();
+  await expect(page).toHaveURL(/\/#video$/);
+});
+
 test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili araçları açar", async ({ page }) => {
   await page.goto("/");
   const pinned = page.getByRole("region", { name: "Sabitlenenler" });
