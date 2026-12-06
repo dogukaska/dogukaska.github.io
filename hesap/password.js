@@ -53,6 +53,7 @@ export function passwordStrength(input, meter, label, list) {
     bars.forEach((bar, index) => { bar.dataset.filled = String(index < level); });
     segments.dataset.level = String(level);
     label.textContent = !password ? "" : countCodePoints(password) < 8 ? "Çok kısa" : labels[level - 1];
+    meter.setAttribute("aria-valuetext", label.textContent);
     list.hidden = !password;
     items.forEach((item, index) => { item.dataset.met = String(matches[index]); });
   });

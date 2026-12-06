@@ -52,6 +52,7 @@
 .auth-form .auth-link { justify-self: end; padding: 0 2px; min-height: 36px; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .auth-storage { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .auth-storage p { margin: 4px 0 0; }
+.auth-storage a { color: var(--ink); text-underline-offset: 3px; }
 .password-input { position: relative; display: block; }
 .tool .password-input input { padding-inline-end: 46px; }
 .tool .password-reveal { position: absolute; inset-block: 0; inset-inline-end: 2px; display: grid; place-items: center; width: 42px; padding: 0; border: 0; background: transparent; color: var(--mute); }
@@ -60,7 +61,14 @@
 .password-reveal[aria-pressed="true"] .eye-slash { opacity: 1; stroke-dashoffset: 0; }
 .password-meter { min-height: 20px; }
 .password-segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100px; }
-.password-segments span { height: 4px; border-radius: 5px; background: var(--line); transition: background .15s ease; }
-.password-segments [data-filled="true"] { background: var(--ink); }
+.password-segments span { height: 4px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.password-segments span::before {
+  content: ""; display: block; height: 100%; background: var(--ink);
+  transform: translateX(-101%); transition: transform .18s ease;
+}
+.password-segments [data-filled="true"]::before { transform: translateX(0); }
+.password-segments span:nth-child(2)::before { transition-delay: .025s; }
+.password-segments span:nth-child(3)::before { transition-delay: .05s; }
+.password-segments span:nth-child(4)::before { transition-delay: .075s; }
 .password-meter meter.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (prefers-reduced-motion: reduce) { .eye-slash, .password-segments span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .eye-slash, .password-segments span::before { transition: none; } }
