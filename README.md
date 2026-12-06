@@ -14,5 +14,5 @@ Dosya Paylaşımı’nda tarayıcıda şifrelenen dosyalar geçici olarak dış 
 
 ## Diğer araçlar
 
-- **Döviz ve Altın Çevirici** Harem Altın’dan gram altın ve 16 döviz kurunun alış ve satış fiyatlarını gösterir. Gram altın, dolar, euro, sterlin ve listedeki diğer dövizler için tutarın TL karşılığını hesaplar. Kurun güncelleme zamanını gösterir. Bağlantı kesilirse varsa son alınan fiyatı ve durum bilgisini gösterir. [Döviz ve Altın Çevirici](https://dogukaska.github.io/doviz/)
-- **Dosya Sıkıştırıcı** dosyalarını tarayıcıda işler. PDF, PNG, DOCX, XLSX, PPTX ve EPUB dosyalarını kendi biçiminde kayıpsız küçültebilirsin. Birden fazla dosyayı ZIP veya TAR.XZ arşivi olarak indirebilirsin. Küçülme kaynak dosyaya bağlıdır. [Dosya Sıkıştırıcı](https://dogukaska.github.io/dosya/sikistir/)
+- **Döviz ve Altın Çevirici** Harem Altın’dan gram altın ve 16 döviz kurunun alış ve satış fiyatlarını gösterir. Gram altın, dolar, euro ve sterlin için alış ve satış tutarının TL karşılığını hesaplar. Kurun güncelleme zamanını gösterir. Bağlantı kesilirse varsa son alınan fiyatı ve durum bilgisini gösterir. [Döviz ve Altın Çevirici](https://dogukaska.github.io/doviz/)
+- **Dosya Sıkıştırıcı** dosyalarını tarayıcıda işler. PDF, PNG, DOCX, XLSX, PPTX ve EPUB dosyalarını kendi biçiminde kayıpsız küçültebilirsin. Dosyalarını ZIP veya TAR.XZ arşivi olarak da indirebilirsin. Küçülme kaynak dosyaya bağlıdır. [Dosya Sıkıştırıcı](https://dogukaska.github.io/dosya/sikistir/)
