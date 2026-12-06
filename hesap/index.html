@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesabım · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="./controls.css?v=1">
+<script src="/theme.js?v=20261206hesap"></script>
+<script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+<main class="tool">
+  <header>
+    <a class="back" href="/">Uygulamalar</a>
+    <h1>Hesabım</h1>
+    <p class="intro">X Notes yedeklerin ve ses örneğin için giriş yap.</p>
+  </header>
+  <section class="panel">
+    <form id="login" hidden>
+      <label for="email">E-posta adresi</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <div id="login-password-panel" hidden>
+        <label for="login-password">Parola</label>
+        <div class="password-input">
+          <input id="login-password" type="password" autocomplete="current-password">
+          <button id="show-login-password" type="button" aria-pressed="false">Parolayı göster</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="login-submit" type="submit" class="primary">Giriş bağlantısı gönder</button>
+        <button id="password-mode" type="button" aria-pressed="false">Parolayla giriş</button>
+      </div>
+    </form>
+    <div id="signed-in" hidden>
+      <button id="user-menu-button" type="button" aria-controls="user-menu" aria-expanded="false">Hesap seçenekleri</button>
+      <div id="user-menu" class="dc-user-menu" hidden>
+        <p id="address"></p>
+        <a class="button" href="/x-notes/">X Notes</a>
+        <a class="button" href="/video/seslendir/">Metni Seslendir</a>
+        <label for="account-theme">Görünüm</label>
+        <select id="account-theme">
+          <option value="system">Cihaz ayarı</option>
+          <option value="light">Açık</option>
+          <option value="dark">Koyu</option>
+        </select>
+        <button id="open-password" type="button">Parola belirle</button>
+        <button id="sign-out" type="button">Çıkış yap</button>
+      </div>
+      <form id="set-password" hidden>
+        <label for="new-password">Yeni parola</label>
+        <div class="password-input">
+          <input id="new-password" type="password" autocomplete="new-password" aria-describedby="password-guide" required>
+          <button id="show-new-password" type="button" aria-pressed="false">Parolayı göster</button>
+        </div>
+        <div class="password-meter">
+          <meter id="password-meter" aria-label="Parola gücü" min="0" max="4" value="0"></meter>
+          <span id="password-level" aria-live="polite"></span>
+        </div>
+        <ul id="password-guide" class="password-guide" hidden></ul>
+        <div class="row">
+          <button id="save-password" class="primary" type="submit">Parolayı kaydet</button>
+          <button id="cancel-password" type="button">Vazgeç</button>
+        </div>
+      </form>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+</body>
+</html>

@@ -45,6 +45,7 @@
       try { localStorage.setItem(KEY, next); } catch (e) {}
       paint(btn);
     });
+    new MutationObserver(function () { paint(btn); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     mq.addEventListener && mq.addEventListener("change", function () { paint(btn); });
     var refresh = document.createElement("button");
     refresh.type = "button";

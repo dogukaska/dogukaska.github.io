@@ -10,8 +10,9 @@
   <link rel="icon" href="./icon.svg?v=4" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest?v=5">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
-  <link rel="stylesheet" href="./app.css?v=9">
-  <script src="./app.js?v=9" type="module"></script>
+  <link rel="stylesheet" href="./app.css?v=10">
+  <link rel="stylesheet" href="/hesap/controls.css?v=1">
+  <script src="./app.js?v=10" type="module"></script>
 </head>
 <body>
   <div class="shell">
@@ -24,6 +25,7 @@
         <button type="button" class="nav-item" data-view="profile"><span data-icon="user"></span><span class="nav-label">Profil</span></button>
       </nav>
       <div class="rail-bottom">
+        <button class="nav-item" type="button" data-backup><span data-icon="lock"></span><span class="nav-label">Yedekleme</span></button>
         <button class="nav-item theme-button" type="button" id="theme"><span data-icon="sun"></span><span id="theme-label">Açık tema</span></button>
         <button class="account" type="button" data-view="profile"><span class="avatar" data-avatar>BN</span><span><strong data-name>Benim notlarım</strong><small data-handle>@ben</small></span><span class="account-icon" data-icon="settings"></span></button>
       </div>
@@ -111,6 +113,7 @@
       <button class="nav-item" type="button" data-view="saved"><span data-icon="bookmark"></span>Yer imleri</button>
       <button class="nav-item" type="button" id="drawer-drafts"><span data-icon="note"></span>Taslaklar</button>
       <button class="nav-item" type="button" data-view="notes"><span data-icon="home"></span>Anasayfa</button>
+      <button class="nav-item" type="button" data-backup><span data-icon="lock"></span>Yedekleme</button>
       <button class="nav-item" type="button" id="mobile-theme"><span data-icon="sun"></span><span id="mobile-theme-label">Açık tema</span></button>
       <a class="nav-item" href="/"><span data-icon="apps"></span>Uygulamalar</a>
     </nav>
@@ -158,6 +161,35 @@
       <button class="button secondary" type="button" data-close autofocus>Yazmaya dön</button>
       <button class="button secondary" type="button" id="discard-draft">Sil</button>
       <button class="button primary" type="button" id="keep-draft">Taslağı kaydet</button>
+    </div>
+  </dialog>
+
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <div class="dialog-header">
+      <h2 id="backup-title">Yedekleme</h2>
+      <button class="icon-button" type="button" data-close aria-label="Kapat"><span data-icon="close"></span></button>
+    </div>
+    <div class="dialog-body">
+      <p>Notların, görsellerin, profillerin ve taslakların yedeğe eklenir.</p>
+      <button id="backup-download" class="button secondary" type="button">Yerel yedeği indir</button>
+      <label for="backup-file">Yedek dosyası aç</label>
+      <input id="backup-file" type="file" accept=".xnotes,application/octet-stream">
+      <button id="backup-restore-file" class="button secondary" type="button" disabled>Dosyadaki notları aç</button>
+      <p>Bir yedek açtığında önceki notlar bu cihazda kurtarma kopyası olarak saklanır.</p>
+      <div id="backup-recovery"></div>
+      <section id="backup-cloud" hidden>
+        <h3>Bulut kopyası</h3>
+        <a id="backup-login" href="/hesap/">Hesabıma giriş yap</a>
+        <div id="backup-account" hidden>
+          <p id="backup-email"></p>
+          <label><input type="checkbox" id="backup-active"> Bu cihazda otomatik eşitle</label>
+          <p>Çıkıştan sonra yerel notlar bu tarayıcıda kalır.</p>
+          <button id="backup-sync" class="button secondary" type="button">Şimdi eşitle</button>
+          <button id="backup-restore-cloud" class="button secondary" type="button" hidden>Bulut kopyasını aç</button>
+          <a href="/hesap/">Hesabımı yönet</a>
+        </div>
+      </section>
+      <p id="backup-status" role="status"></p>
     </div>
   </dialog>
 

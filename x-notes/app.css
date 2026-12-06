@@ -422,3 +422,13 @@ select { font: inherit; color: inherit; padding: 7px 31px 7px 9px; border: 1px s
   .page-header { gap: 4px; }
   .feed-header .filter { padding-inline: 6px; }
 }
+
+.thread-toggle {
+  margin: 1px 12px 8px 24px;
+  width: fit-content;
+  color: var(--muted);
+  font-size: .875rem;
+  cursor: pointer;
+}
+.note-text .note-mention { font: inherit; text-decoration: underline; }
+@media (max-width: 640px) { .thread-toggle { margin-left: 12px; } }

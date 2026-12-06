@@ -2,6 +2,10 @@ import { CATEGORIES } from "./apps.js?v=20261206tools";
 import { icon } from "./icons.js?v=20261204tools2";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261206tools";
 
+import { tooltips } from "./hesap/tooltip.js?v=1";
+
+tooltips();
+
 const pinKey = "dijital-caki-sabitlenenler-v1";
 const defaultPins = ["/belge/", "/qr/oku/"];
 const apps = new Map(CATEGORIES.flatMap(category => category.apps.map(app => [app.url, app])));
@@ -29,7 +33,9 @@ function paintPin(button) {
   const name = apps.get(url).name;
   const pinned = pins.includes(url);
   button.setAttribute("aria-pressed", String(pinned));
-  button.setAttribute("aria-label", pinned ? `${name} sabitlemesini kaldır` : `${name} aracını sabitle`);
+  const label = pinned ? `${name} sabitlemesini kaldır` : `${name} aracını sabitle`;
+  button.setAttribute("aria-label", label);
+  button.dataset.tooltip = label;
 }
 
 function toolRow(app) {
