@@ -1,6 +1,6 @@
 import { readAll, readDrafts, write } from "./store.js?v=4";
 
-import("/hesap/tooltip.js?v=1").then(({ tooltips }) => tooltips()).catch(() => {});
+import("/hesap/tooltip.js?v=2").then(({ tooltips }) => tooltips()).catch(() => {});
 
 const $ = (id) => document.getElementById(id);
 const icons = {
@@ -64,6 +64,9 @@ let undoAction;
 let toastTimeout;
 let images = new Map();
 let editingProfile;
+let accountProfile;
+let accountEditor;
+let editingAccount;
 let autoHandle = false;
 let editingNote = null;
 let replyParent = null;
@@ -106,7 +109,8 @@ function normalize(value) {
 }
 
 function profileFor(id) {
-  return profiles.get(id) ?? defaultProfile;
+  const local = profiles.get(id) ?? defaultProfile;
+  return id === selfId && accountProfile?.profile ? { ...local, ...accountProfile.profile } : local;
 }
 
 function imageFor(blob, alt = "") {
@@ -983,6 +987,8 @@ function suggestHandle(value) {
 
 function openProfileEditor(profile) {
   editingProfile = profile;
+  editingAccount = profile?.id === selfId && accountProfile?.ready ? accountProfile : null;
+  $("linked-profile").hidden = !editingAccount;
   autoHandle = !profile;
   photo = profile?.photo ?? null;
   banner = profile?.banner ?? null;
@@ -1031,16 +1037,25 @@ async function saveProfile(event) {
     return;
   }
   const original = editingProfile;
+  const originalAccount = editingAccount;
+  if (originalAccount && originalAccount.userId !== accountProfile?.userId) {
+    fail(new Error("Hesap değişti. Profili yeniden aç."), "profile-error");
+    return;
+  }
+  const local = profiles.get(selfId) ?? defaultProfile;
   const profile = {
     id: original?.id ?? crypto.randomUUID(),
-    name, handle, photo, banner, bio: $("profile-description").value.trim(),
+    name: originalAccount ? local.name : name,
+    photo: originalAccount ? local.photo : photo,
+    handle, banner, bio: $("profile-description").value.trim(),
   };
   const form = $("profile-form");
   if (form.inert) return;
   form.inert = true;
   let failure;
   try {
-    await persist("profiles", (store, transaction) => {
+    const localChanged = !originalAccount || handle !== local.handle || banner !== local.banner || profile.bio !== local.bio;
+    if (localChanged) await persist("profiles", (store, transaction) => {
       const request = store.getAll();
       request.onsuccess = () => {
         const existing = request.result;
@@ -1060,6 +1075,10 @@ async function saveProfile(event) {
         store.put(profile);
       };
     });
+    if (localChanged) editingProfile = profile;
+    if (originalAccount && (name !== original.name || photo !== original.photo)) {
+      await accountEditor.save({ name, photo }, originalAccount);
+    }
     $("profile-dialog").close();
     openProfile(profile.id);
     toast(original ? "Profil kaydedildi." : "Kategori eklendi.");
@@ -1232,7 +1251,7 @@ refresh(() => {
 }).finally(() => $("feed").setAttribute("aria-busy", "false"));
 
 
-import("./backup.js?v=1").then(({ setupBackup }) => setupBackup({
+import("./backup.js?v=2").then(({ setupBackup }) => setupBackup({
   canRestore: () => initialized && !savingEditor && !savingQuick && !activeDraftId && !editingNote
     && !$("profile-dialog").open && !$("note-dialog").open && !quickUploads.length && !$("quick-text").value.trim(),
   restored: async () => {
@@ -1240,3 +1259,12 @@ import("./backup.js?v=1").then(({ setupBackup }) => setupBackup({
     await refresh();
   },
 })).catch(() => {});
+
+
+import("/hesap/profile.js?v=1").then(async ({ watchProfile }) => {
+  accountEditor = await watchProfile(state => {
+    const previous = accountProfile;
+    accountProfile = state;
+    if (initialized && (previous?.profile || state?.profile)) render();
+  }, () => {});
+}).catch(() => {});

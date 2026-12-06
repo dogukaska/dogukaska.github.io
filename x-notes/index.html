@@ -11,8 +11,8 @@
   <link rel="manifest" href="./manifest.webmanifest?v=5">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
   <link rel="stylesheet" href="./app.css?v=10">
-  <link rel="stylesheet" href="/hesap/controls.css?v=1">
-  <script src="./app.js?v=10" type="module"></script>
+  <link rel="stylesheet" href="/hesap/controls.css?v=2">
+  <script src="./app.js?v=11" type="module"></script>
 </head>
 <body>
   <div class="shell">
@@ -197,6 +197,7 @@
     <form id="profile-form" autocomplete="off">
       <div class="dialog-header"><h2 id="profile-dialog-title">Profili düzenle</h2><button class="icon-button" type="button" data-close aria-label="Kapat"><span data-icon="close"></span></button></div>
       <div class="dialog-body">
+        <p class="privacy" id="linked-profile" hidden>Görünen ad ve profil fotoğrafı Dijital Çakı hesabına da kaydedilir.</p>
         <label for="profile-name">Görünen ad</label><input id="profile-name" required maxlength="40" autofocus>
         <label for="profile-handle">Kullanıcı adı</label><input id="profile-handle" required maxlength="40" spellcheck="false" autocomplete="off">
         <label for="profile-description">Biyografi</label><textarea id="profile-description" maxlength="160" rows="3"></textarea>

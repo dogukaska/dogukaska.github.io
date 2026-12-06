@@ -1,7 +1,9 @@
-import { available, connect, currentSession } from "./cloud.js?v=1";
+import { available, connect, currentSession } from "./cloud.js?v=2";
 import { accountMenu } from "./menu.js?v=1";
 import { passwordField, passwordStrength } from "./password.js?v=1";
-import { tooltips } from "./tooltip.js?v=1";
+import { tooltips } from "./tooltip.js?v=2";
+
+import { watchProfile } from "./profile.js?v=1";
 
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;
@@ -46,6 +48,7 @@ async function start() {
   }
   const client = await connect();
   render(await currentSession());
+  setupProfile().catch(() => status("Profil servisi açılamadı."));
   client.auth.onAuthStateChange((event, session) => {
     render(session);
     if (event === "SIGNED_IN") {
@@ -113,6 +116,79 @@ async function start() {
       status(error ? "Çıkış işlemi tamamlanamadı." : "Çıkış yaptın.");
     } catch { status("Çıkış işlemi tamamlanamadı."); }
     finally { button.disabled = false; }
+  });
+}
+async function setupProfile() {
+  const form = $("account-profile");
+  const name = $("account-name");
+  const image = $("account-photo");
+  const preview = $("account-photo-preview");
+  const remove = $("remove-photo");
+  const submit = $("save-profile");
+  const message = text => { $("profile-status").textContent = text; };
+  let state, shown, photo, url;
+  let edited = false;
+  function showPhoto(file) {
+    if (url) URL.revokeObjectURL(url);
+    url = file ? URL.createObjectURL(file) : null;
+    if (url) preview.src = url;
+    else preview.removeAttribute("src");
+    preview.hidden = remove.hidden = !file;
+  }
+  const shared = await watchProfile(next => {
+    const differentUser = next?.userId !== state?.userId;
+    state = next;
+    form.hidden = !next?.ready;
+    if (differentUser || !edited) {
+      shown = next;
+      edited = false;
+      name.value = next?.profile?.name ?? "";
+      image.value = "";
+      photo = next?.profile?.photo ?? null;
+      showPhoto(photo);
+      message("");
+    }
+  }, () => status("Hesap profili alınamadı. Sayfayı yenileyerek tekrar dene."));
+  if (!shared) return;
+
+  name.addEventListener("input", () => { edited = true; });
+  image.addEventListener("change", () => {
+    if (!image.files.length) return;
+    photo = image.files[0];
+    edited = true;
+    showPhoto(photo);
+  });
+  remove.addEventListener("click", () => {
+    photo = null;
+    image.value = "";
+    edited = true;
+    showPhoto(null);
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    for (const field of [submit, name, image, remove]) field.disabled = true;
+    try {
+      await shared.save({ name: name.value, photo }, shown);
+      edited = false;
+      shown = state;
+      name.value = state?.profile?.name ?? "";
+      photo = state?.profile?.photo ?? null;
+      image.value = "";
+      showPhoto(photo);
+      message("Profil kaydedildi.");
+    } catch (error) {
+      if (state && shown?.userId === state.userId && shown?.head?.revision !== state.head?.revision) {
+        edited = false;
+        shown = state;
+        name.value = state.profile?.name ?? "";
+        photo = state.profile?.photo ?? null;
+        image.value = "";
+        showPhoto(photo);
+      }
+      message(error.message || "Profil kaydedilemedi.");
+    } finally {
+      for (const field of [submit, name, image, remove]) field.disabled = false;
+    }
   });
 }
 start().catch(() => status("Hesap servisi açılamadı. Biraz sonra yeniden dene."));

@@ -6,9 +6,9 @@
 <title>Hesabım · Dijital Çakı</title>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
-<link rel="stylesheet" href="./controls.css?v=1">
+<link rel="stylesheet" href="./controls.css?v=2">
 <script src="/theme.js?v=20261206hesap"></script>
-<script type="module" src="./app.js?v=1"></script>
+<script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
 <main class="tool">
@@ -34,6 +34,20 @@
       </div>
     </form>
     <div id="signed-in" hidden>
+      <form id="account-profile" hidden>
+        <h2>Profilim</h2>
+        <img id="account-photo-preview" class="account-photo-preview" alt="Profil fotoğrafı" hidden>
+        <label for="account-name">Görünen ad</label>
+        <input id="account-name" type="text" maxlength="40" autocomplete="nickname" required>
+        <label for="account-photo">Profil fotoğrafı</label>
+        <input id="account-photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+        <div class="row">
+          <button id="save-profile" class="primary" type="submit">Profili kaydet</button>
+          <button id="remove-photo" type="button" hidden>Fotoğrafı kaldır</button>
+        </div>
+        <p>X Notes profilin bu adı ve fotoğrafı kullanır.</p>
+        <p id="profile-status" role="status"></p>
+      </form>
       <button id="user-menu-button" type="button" aria-controls="user-menu" aria-expanded="false">Hesap seçenekleri</button>
       <div id="user-menu" class="dc-user-menu" hidden>
         <p id="address"></p>

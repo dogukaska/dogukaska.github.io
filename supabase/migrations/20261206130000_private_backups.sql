@@ -2,13 +2,15 @@ begin;
 
 create table if not exists public.dc_backup_heads (
   user_id uuid not null references auth.users(id) on delete cascade,
-  slot text not null check (slot in ('notes', 'voice')),
+  slot text not null,
   revision uuid not null,
   parts integer not null check (parts between 0 and 128),
   updated_at timestamptz not null default now(),
   primary key (user_id, slot)
 );
 
+alter table public.dc_backup_heads drop constraint if exists dc_backup_heads_slot_check;
+alter table public.dc_backup_heads add constraint dc_backup_heads_slot_check check (slot in ('notes', 'voice', 'profile'));
 alter table public.dc_backup_heads enable row level security;
 revoke all on public.dc_backup_heads from public, anon, authenticated;
 grant select on public.dc_backup_heads to authenticated;
@@ -38,7 +40,7 @@ create policy dc_discard_unused_backup_parts on storage.objects for delete to au
 create policy dc_isolate_backup_parts on storage.objects as restrictive for all
   using (bucket_id <> 'dc-private-backups' or (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id <> 'dc-private-backups' or name ~ (
-    '^' || (select auth.uid())::text || '/(notes|voice)/[0-9a-f-]{36}/[0-9]{3}$'
+    '^' || (select auth.uid())::text || '/(notes|voice|profile)/[0-9a-f-]{36}/[0-9]{3}$'
   ));
 create policy dc_immutable_backup_parts on storage.objects as restrictive for update
   using (bucket_id <> 'dc-private-backups') with check (bucket_id <> 'dc-private-backups');
@@ -57,10 +59,11 @@ declare
   owner_id uuid := auth.uid();
   prefix text;
 begin
-  if owner_id is null or target_slot is null or target_slot not in ('notes', 'voice')
+  if owner_id is null or target_slot is null or target_slot not in ('notes', 'voice', 'profile')
     or next_revision is null or next_revision is not distinct from expected_revision
     or next_parts is null or next_parts not between 0 and 128
-    or (target_slot = 'notes' and next_parts = 0) then
+    or (target_slot <> 'voice' and next_parts = 0)
+    or (target_slot = 'profile' and next_parts <> 1) then
     raise exception 'Invalid backup request';
   end if;
 

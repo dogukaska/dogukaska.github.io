@@ -39,3 +39,5 @@
 @media (max-width: 370px) {
   .password-input { flex-wrap: wrap; }
 }
+#account-profile { margin-block-end: 16px; }
+.account-photo-preview { display: block; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }

@@ -9,3 +9,5 @@ Supabase Dashboard’da **Authentication → URL Configuration → Redirect URLs
 - X Notes notları, taslakları, profil ve not görsellerini bir yedek olarak saklar. İlk yükleme veya otomatik eşitleme kullanıcı tarafından başlatılır. İki cihazda ayrı değişiklikler bulunursa iki kopya korunur. Kullanıcı bulut kopyasını açtığında mevcut yerel kopya kurtarma bölümüne eklenir.
 - Metni Seslendir, izin verilen ses aralığını tek bir özel WAV örneği olarak saklar. Metinler ve sonuç dosyaları tarayıcıda işlenir. Hesaba kaydetmek için kayıt veya dosya seçildikten sonra **Benim sesim olarak kaydet** düğmesi kullanılır.
 - X Notes’taki `.xnotes` yedeği hesap bağlantısı olmadan indirilebilir ve tekrar açılabilir.
+
+- Hesap profili görünen adı ve profil fotoğrafını aynı özel depolama alanında saklar. X Notes bu alanları oturum açıkken kullanır. Düzenlemeler Hesabım ve X Notes üzerinden yapılabilir.

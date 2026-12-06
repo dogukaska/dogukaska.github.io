@@ -146,7 +146,7 @@ export function setupBackup({ canRestore, restored }) {
   setInterval(queue, 60000);
   update();
 
-  import("/hesap/cloud.js?v=1").then(async module => {
+  import("/hesap/cloud.js?v=2").then(async module => {
     if (!await module.available()) return;
     CloudConflict = module.BackupConflict;
     $("backup-cloud").hidden = false;
