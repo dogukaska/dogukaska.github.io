@@ -102,6 +102,54 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   ]);
 });
 
+test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", async ({ context, page }) => {
+  await context.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => true;
+      export const currentSession = async () => ({ user: { id: "profile-fixture", email: "profil@example.test" } });
+      export const connect = async () => ({ auth: { onAuthStateChange() {} } });
+      export const backups = (_, id, slot) => {
+        const key = id + ":" + slot;
+        const read = () => JSON.parse(localStorage.getItem(key) || "null");
+        return {
+          head: async () => read()?.head ?? null,
+          async read() {
+            return new Blob([Uint8Array.from(atob(read().bytes), char => char.charCodeAt(0))]);
+          },
+          async save(blob) {
+            const head = { revision: crypto.randomUUID(), parts: 1 };
+            const bytes = btoa(Array.from(new Uint8Array(await blob.arrayBuffer()), char => String.fromCharCode(char)).join(""));
+            localStorage.setItem(key, JSON.stringify({ head, bytes }));
+            return head;
+          },
+        };
+      };
+    `,
+  }));
+  const notes = await context.newPage();
+  await notes.goto("/x-notes/#profile");
+  await expect(notes.locator("#page-title")).toHaveText("Benim notlarım");
+  await page.goto("/hesap/");
+  await page.getByRole("button", { name: "Profili düzenle" }).click();
+  await page.getByLabel("Görünen ad").fill("Doğu Kaşka");
+  await page.locator("#account-photo").setInputFiles({
+    name: "profil.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGM0KF7LAANMDEgANwcAQicBWIH2ijEAAAAASUVORK5CYII=", "base64"),
+  });
+  await page.getByRole("button", { name: "Profili kaydet" }).click();
+  await expect(page.locator("#profile-status")).toHaveText("Profil hesabına kaydedildi.");
+  await expect(page.locator("#profile-avatar img")).toBeVisible();
+  await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka");
+  const portrait = notes.locator("#profile .avatar img");
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBe(4);
+  await notes.reload();
+  await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka");
+});
+
 test("QR logosu ve QR görseli bitmap desteği olmadan açılır", async ({ page }) => {
   await page.addInitScript(() => {
     window.createImageBitmap = async () => { throw new Error("Bitmap açılamadı"); };

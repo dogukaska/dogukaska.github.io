@@ -4,7 +4,7 @@ import { accountMenu } from "./menu.js?v=1";
 import { passwordField, passwordStrength } from "./password.js?v=2";
 import { tooltips } from "./tooltip.js?v=2";
 
-import { watchProfile } from "./profile.js?v=1";
+import { watchProfile } from "./profile.js?v=2";
 
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;
@@ -22,6 +22,10 @@ let recovering = false;
 let connected = false;
 let submitting = false;
 let signupEnabled = false;
+let accountUser;
+let sharedProfile;
+let avatarUrl;
+let changingPassword = false;
 const recoveryKey = "dc:password-recovery";
 
 function renderAuth() {
@@ -29,8 +33,10 @@ function renderAuth() {
   $("local-storage-note").hidden = signedIn;
   for (const form of ["login", "signup"]) $(form).hidden = signedIn || view !== form;
   $("signed-in").hidden = !signedIn;
-  $("account-details").hidden = recovering;
-  if (recovering) $("set-password").hidden = false;
+  $("account-portrait-menu").hidden = !signedIn || recovering;
+  $("account-emblem").hidden = signedIn;
+  $("account-details").hidden = recovering || changingPassword;
+  $("set-password").hidden = !recovering && !changingPassword;
   $("choose-login").setAttribute("aria-pressed", String(view === "login"));
   $("choose-signup").setAttribute("aria-pressed", String(view === "signup"));
   $("login-submit").disabled = !connected || submitting;
@@ -53,8 +59,32 @@ $("choose-signup").addEventListener("click", () => chooseView("signup"));
 $("choose-login").addEventListener("click", () => chooseView("login"));
 renderAuth();
 
+function paintIdentity() {
+  const profile = accountUser && sharedProfile?.userId === accountUser.id ? sharedProfile.profile : null;
+  const email = accountUser?.email ?? "";
+  const name = profile?.name || "Profilim";
+  $("account-display-name").textContent = $("menu-name").textContent = name;
+  $("account-email").textContent = $("address").textContent = email;
+
+  if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+  avatarUrl = profile?.photo ? URL.createObjectURL(profile.photo) : null;
+  const initials = profile?.name
+    ? profile.name.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("")
+    : Array.from(email)[0] || "H";
+  for (const avatar of [$("profile-avatar"), $("menu-avatar")]) {
+    if (!avatarUrl) { avatar.textContent = initials.toLocaleUpperCase("tr-TR"); continue; }
+    const portrait = new Image();
+    portrait.src = avatarUrl;
+    portrait.alt = "";
+    avatar.replaceChildren(portrait);
+  }
+}
+
 function render(session, event) {
   signedIn = Boolean(session);
+  const user = session?.user ?? null;
+  if (accountUser?.id !== user?.id) changingPassword = false;
+  accountUser = user;
   if (event === "PASSWORD_RECOVERY" && session) {
     recovering = true;
     try { sessionStorage.setItem(recoveryKey, session.user.id); } catch {}
@@ -64,7 +94,7 @@ function render(session, event) {
     try { recovering = sessionStorage.getItem(recoveryKey) === session.user.id; } catch {}
   }
   renderAuth();
-  $("address").textContent = session?.user.email ?? "";
+  paintIdentity();
 }
 
 function clearRecovery() {
@@ -178,7 +208,8 @@ async function start() {
 
   $("open-password").addEventListener("click", () => {
     expandMenu(false);
-    $("set-password").hidden = false;
+    changingPassword = true;
+    renderAuth();
     $("new-password").focus();
   });
   $("cancel-password").addEventListener("click", async event => {
@@ -193,7 +224,8 @@ async function start() {
       finally { button.disabled = false; }
       return;
     }
-    $("set-password").hidden = true;
+    changingPassword = false;
+    renderAuth();
     resetNewPassword();
     $("user-menu-button").focus();
   });
@@ -208,7 +240,7 @@ async function start() {
       if (error) status("Parola kaydedilemedi. Daha uzun bir parola dene veya yeniden giriş yap.");
       else {
         clearRecovery();
-        $("set-password").hidden = true;
+        changingPassword = false;
         renderAuth();
         resetNewPassword();
         $("user-menu-button").focus();
@@ -229,6 +261,8 @@ async function start() {
 }
 async function setupProfile() {
   const form = $("account-profile");
+  const edit = $("edit-account-profile");
+  const cancel = $("cancel-profile");
   const name = $("account-name");
   const image = $("account-photo");
   const preview = $("account-photo-preview");
@@ -237,6 +271,7 @@ async function setupProfile() {
   const message = text => { $("profile-status").textContent = text; };
   let state, shown, photo, url;
   let edited = false;
+
   function showPhoto(file) {
     if (url) URL.revokeObjectURL(url);
     url = file ? URL.createObjectURL(file) : null;
@@ -244,22 +279,48 @@ async function setupProfile() {
     else preview.removeAttribute("src");
     preview.hidden = remove.hidden = !file;
   }
+
+  function restoreFields() {
+    shown = state;
+    edited = false;
+    name.value = state?.profile?.name ?? "";
+    image.value = "";
+    photo = state?.profile?.photo ?? null;
+    showPhoto(photo);
+  }
+
+  function setEditor(open) {
+    form.hidden = !open;
+    edit.setAttribute("aria-expanded", String(open));
+  }
+
   const shared = await watchProfile(next => {
     const differentUser = next?.userId !== state?.userId;
     state = next;
-    form.hidden = !next?.ready;
-    if (differentUser || !edited) {
-      shown = next;
-      edited = false;
-      name.value = next?.profile?.name ?? "";
-      image.value = "";
-      photo = next?.profile?.photo ?? null;
-      showPhoto(photo);
+    sharedProfile = next;
+    paintIdentity();
+    edit.disabled = !next?.ready;
+    if (differentUser || !next?.ready) {
+      setEditor(false);
       message("");
     }
-  }, () => status("Hesap profili alınamadı. Sayfayı yenileyerek tekrar dene."));
+    if (differentUser || !edited) restoreFields();
+  }, () => message("Profil alınamadı. Sayfayı yenileyerek tekrar dene."));
   if (!shared) return;
 
+  edit.addEventListener("click", () => {
+    if (!form.hidden) { cancel.click(); return; }
+    restoreFields();
+    message("");
+    setEditor(true);
+    name.focus();
+  });
+  cancel.addEventListener("click", () => {
+    restoreFields();
+    message("");
+    setEditor(false);
+    edit.focus();
+  });
   name.addEventListener("input", () => { edited = true; });
   image.addEventListener("change", () => {
     if (!image.files.length) return;
@@ -275,28 +336,23 @@ async function setupProfile() {
   });
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    for (const field of [submit, name, image, remove]) field.disabled = true;
+    if (submit.disabled) return;
+    const fields = [submit, cancel, name, image, remove, edit];
+    for (const field of fields) field.disabled = true;
     try {
+      const userId = shown?.userId;
       await shared.save({ name: name.value, photo }, shown);
-      edited = false;
-      shown = state;
-      name.value = state?.profile?.name ?? "";
-      photo = state?.profile?.photo ?? null;
-      image.value = "";
-      showPhoto(photo);
-      message("Profil kaydedildi.");
+      if (userId !== state?.userId) return;
+      restoreFields();
+      setEditor(false);
+      message("Profil hesabına kaydedildi.");
     } catch (error) {
-      if (state && shown?.userId === state.userId && shown?.head?.revision !== state.head?.revision) {
-        edited = false;
-        shown = state;
-        name.value = state.profile?.name ?? "";
-        photo = state.profile?.photo ?? null;
-        image.value = "";
-        showPhoto(photo);
-      }
+      if (state && shown?.userId === state.userId && shown?.head?.revision !== state.head?.revision) restoreFields();
       message(error.message || "Profil kaydedilemedi.");
     } finally {
-      for (const field of [submit, name, image, remove]) field.disabled = false;
+      for (const field of fields) field.disabled = false;
+      edit.disabled = !state?.ready;
+      if (form.hidden && !edit.disabled) edit.focus();
     }
   });
 }

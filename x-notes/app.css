@@ -434,3 +434,7 @@ select { font: inherit; color: inherit; padding: 7px 31px 7px 9px; border: 1px s
 @media (max-width: 640px) { .thread-toggle { margin-left: 12px; } }
 
 #backup-account label { display: flex; align-items: center; gap: 8px; }
+
+.profile-sync { margin-top: 8px; font-size: .875rem; }
+.profile-sync a { display: inline-block; margin-top: 4px; color: var(--accent); }
+.profile-sync button { margin-top: 6px; }

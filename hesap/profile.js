@@ -48,25 +48,50 @@ export async function watchProfile(changed, failed) {
   let storage;
   let state = null;
   let sequence = 0;
+  let hadError = false;
+  const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(signal) : null;
 
   async function refresh() {
     const linked = storage;
     if (!linked) return;
     const ticket = ++sequence;
-    const head = await linked.head();
-    if (head?.revision === state?.head?.revision && state?.ready) return;
-    const profile = head ? await decode(await linked.read(head)) : null;
-    if (ticket !== sequence || linked !== storage) return;
-    state = { ...state, ready: true, head, profile };
-    changed(state);
+    try {
+      let head = await linked.head();
+      if (ticket !== sequence || linked !== storage) return;
+      if (head?.revision === state?.head?.revision && state?.ready) {
+        if (hadError) { hadError = false; changed(state); }
+        return;
+      }
+      let profile = null;
+      if (head) {
+        try {
+          profile = await decode(await linked.read(head));
+        } catch (error) {
+          // Another device can replace the head and remove its previous file between these reads.
+          const latest = await linked.head();
+          if (latest?.revision === head.revision) throw error;
+          head = latest;
+          profile = head ? await decode(await linked.read(head)) : null;
+        }
+      }
+      if (ticket !== sequence || linked !== storage) return;
+      hadError = false;
+      state = { ...state, ready: true, head, profile };
+      changed(state);
+    } catch (error) {
+      if (ticket !== sequence || linked !== storage) return;
+      hadError = true;
+      failed(error);
+    }
   }
 
-  function update() { refresh().catch(failed); }
+  function update() { void refresh(); }
 
   function sessionChanged(session) {
     const userId = session?.user.id ?? null;
     if (userId === (state?.userId ?? null)) return;
     sequence += 1;
+    hadError = false;
     storage = userId ? backups(client, userId, "profile") : null;
     state = userId ? { userId, ready: false, head: null, profile: null } : null;
     changed(state);
@@ -95,11 +120,16 @@ export async function watchProfile(changed, failed) {
     state = { ...state, head, profile, ready: true };
     changed(state);
     try { localStorage.setItem(signal, head.revision); } catch {}
+    channel?.postMessage(head.revision);
   }
 
   client.auth.onAuthStateChange((_, session) => sessionChanged(session));
-  sessionChanged(await currentSession());
+  const session = await currentSession();
+  sessionChanged(session);
+  if (!session && !state) changed(null);
+  channel?.addEventListener("message", update);
   window.addEventListener("focus", update);
+  window.addEventListener("pageshow", update);
   window.addEventListener("online", update);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
   setInterval(() => { if (!document.hidden) update(); }, 60000);
