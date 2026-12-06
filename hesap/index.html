@@ -6,9 +6,9 @@
 <title>Hesabım · Dijital Çakı</title>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
-<link rel="stylesheet" href="./controls.css?v=4">
+<link rel="stylesheet" href="./controls.css?v=5">
 <script src="/theme.js?v=20261206hesap"></script>
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 </head>
 <body>
 <main class="tool account-tool">
@@ -36,6 +36,7 @@
       <ul id="signup-guide" class="password-guide" hidden></ul>
       <label class="backup-choice"><input id="signup-backup" type="checkbox" checked> X Notes notlarımı hesabıma otomatik yedekle</label>
       <button id="signup-submit" type="submit" class="primary auth-submit" disabled>Üye ol</button>
+      <p id="signup-status" class="intro" role="status" hidden></p>
     </form>
     <form id="login" class="auth-form">
       <label for="email">E-posta adresi</label>
@@ -47,16 +48,7 @@
           <button id="show-login-password" type="button" aria-pressed="false">Parolayı göster</button>
         </div>
       </div>
-      <button id="forgot-password" class="auth-link" type="button">Şifremi unuttum</button>
       <button id="login-submit" type="submit" class="primary auth-submit" disabled>Giriş yap</button>
-    </form>
-    <form id="forgot" class="auth-form" hidden>
-      <h2>Parolanı sıfırla</h2>
-      <p class="intro">Sıfırlama bağlantısını e-posta adresine gönderelim.</p>
-      <label for="forgot-email">E-posta adresi</label>
-      <input id="forgot-email" type="email" autocomplete="email" required>
-      <button id="forgot-submit" type="submit" class="primary auth-submit" disabled>Bağlantıyı gönder</button>
-      <button id="back-to-login" class="auth-link" type="button">Girişe dön</button>
     </form>
     <div id="signed-in" hidden>
       <div id="account-details">

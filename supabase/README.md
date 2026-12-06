@@ -2,7 +2,7 @@
 
 [20261206130000_private_backups.sql](migrations/20261206130000_private_backups.sql) dosyasını hedef Supabase projesinin SQL Editor ekranında çalıştır. Cloud başlıkları ve dosyalar, oturum açmış kullanıcının kimliğine göre ayrılır. Uygulama yedek tablosuna anonim erişimin engellendiğini ve kurulum sürümünü doğruladığında bulut seçeneklerini açar. Dosya yeniden çalıştırılabilir.
 
-Supabase Dashboard’da **Authentication → URL Configuration → Redirect URLs** listesine `https://dogukaska.github.io/hesap/` adresini ekle. Var olan proje adresleri korunabilir. Giriş e-posta ve parolayla yapılır. E-posta doğrulama ve parola sıfırlama bağlantılarını, bağlantıyı isteyen tarayıcıda aç. Genel üyelik için Supabase’in [özel SMTP ayarları](https://supabase.com/docs/guides/auth/auth-smtp) gerekir. Varsayılan e-posta gönderimi proje ekibinin adresleriyle sınırlıdır.
+Supabase Dashboard’da **Authentication → Sign In / Providers → Email** altında **Confirm email** seçeneğini kapat. Üyelik ve giriş e-posta adresi ile parolayla yapılır. Yeni üyeye doğrudan oturum açılır. Kullanıcı oturumu açıkken **Hesap seçenekleri → Parola belirle** üzerinden parolasını değiştirebilir. Bu kurulumda giriş ekranından parola sıfırlama e-postası istenmez.
 
 [`hesap/config.js`](../hesap/config.js) dosyasında yalnızca Project URL ve publishable key kullanılır. Hizmet anahtarları sunucu tarafı işlemleri içindir.
 
