@@ -20,8 +20,8 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   const modes = page.getByRole("group", { name: "Hesap işlemi" });
   await expect(modes.getByRole("button", { name: "Giriş yap" })).toHaveAttribute("aria-pressed", "true");
   await modes.getByRole("button", { name: "Üye ol" }).click();
-  await expect(page.getByRole("status").first()).toContainText("Üyelik ve giriş şu anda kullanılamıyor");
-  await expect(page.getByText("Üyeliksiz kullanım", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status").first()).toContainText("Hesap hizmeti şu anda kullanılamıyor");
+  await expect(page.getByText("Üyeliksiz kullanımda X Notes verileri", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "X Notes’u üyeliksiz kullan" })).toBeVisible();
 
   const signup = page.locator("#signup");
@@ -34,6 +34,62 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   await modes.getByRole("button", { name: "Giriş yap" }).click();
   await expect(signup).toBeHidden();
   await expect(page.locator("#login")).toBeVisible();
+});
+
+test("hesap parolayla açılır ve e-posta bağlantısı parola sıfırlamaya ayrılır", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => true;
+      export const backups = () => ({ head: async () => null });
+      const account = { user: { id: "fixture", email: "hesap@example.test" } };
+      const listeners = new Set();
+      window.authCalls = [];
+      window.recovery = () => { for (const listener of listeners) listener("PASSWORD_RECOVERY", account); };
+      export const currentSession = async () => null;
+      export const connect = async () => ({ auth: {
+        onAuthStateChange: listener => listeners.add(listener),
+        async signInWithPassword({ email, password }) {
+          window.authCalls.push(["login", email, password]);
+          return { error: { status: 400 } };
+        },
+        async resetPasswordForEmail(email, { redirectTo }) {
+          window.authCalls.push(["reset", email, new URL(redirectTo).pathname]);
+          return {};
+        },
+        async updateUser({ password }) {
+          window.authCalls.push(["update", password]);
+          return {};
+        }
+      } });
+    `,
+  }));
+  await page.goto("/hesap/");
+  const login = page.locator("#login");
+  await login.getByLabel("E-posta adresi").fill("hesap@example.test");
+  await login.getByLabel("Parola", { exact: true }).fill("Örnek1!parola");
+  await login.getByRole("button", { name: "Giriş yap", exact: true }).click();
+  await expect(page.locator("#status")).toContainText("Giriş yapılamadı");
+
+  await login.getByRole("button", { name: "Şifremi unuttum" }).click();
+  const forgot = page.locator("#forgot");
+  await expect(forgot.getByLabel("E-posta adresi")).toHaveValue("hesap@example.test");
+  await forgot.getByRole("button", { name: "Bağlantıyı gönder" }).click();
+  await expect(page.locator("#status")).toContainText("sıfırlama bağlantısı");
+  await expect(page.locator("#set-password")).toBeHidden();
+
+  await page.evaluate(() => window.recovery());
+  await expect(page.locator("#account-details")).toBeHidden();
+  await page.getByLabel("Yeni parola").fill("Yeni1!örnekParola");
+  await page.getByRole("button", { name: "Parolayı kaydet" }).click();
+  await expect(page.locator("#status")).toHaveText("Parola kaydedildi.");
+  await expect(page.locator("#account-details")).toBeVisible();
+  expect(await page.evaluate(() => window.authCalls)).toEqual([
+    ["login", "hesap@example.test", "Örnek1!parola"],
+    ["reset", "hesap@example.test", "/hesap/"],
+    ["update", "Yeni1!örnekParola"],
+  ]);
 });
 
 test("QR logosu ve QR görseli bitmap desteği olmadan açılır", async ({ page }) => {

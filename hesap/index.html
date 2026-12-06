@@ -6,27 +6,22 @@
 <title>Hesabım · Dijital Çakı</title>
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
-<link rel="stylesheet" href="./controls.css?v=3">
+<link rel="stylesheet" href="./controls.css?v=4">
 <script src="/theme.js?v=20261206hesap"></script>
-<script type="module" src="./app.js?v=3"></script>
+<script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
-<main class="tool">
+<main class="tool account-tool">
   <header>
     <a class="back" href="/">Uygulamalar</a>
     <h1>Hesabım</h1>
-    <p class="intro">X Notes yedeklerini ve profilini hesabınla yönet.</p>
   </header>
   <section class="panel">
     <div id="auth-modes" class="row auth-modes" role="group" aria-label="Hesap işlemi">
       <button id="choose-signup" type="button" aria-pressed="false">Üye ol</button>
       <button id="choose-login" type="button" aria-pressed="true">Giriş yap</button>
     </div>
-    <div class="auth-storage">
-      <p><strong>Üyeliksiz kullanım</strong> · X Notes verilerin yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen yerel notların da silinir.</p>
-      <p><strong>Hesapla kullanım</strong> · X Notes’u açtığında otomatik yedekleme açıksa notların hesabına yedeklenir. Tarayıcı değişse veya sıfırlansa bile tamamlanan yedekleri hesabından geri alabilirsin.</p>
-    </div>
-    <form id="signup" hidden>
+    <form id="signup" class="auth-form" hidden>
       <label for="signup-email">E-posta adresi</label>
       <input id="signup-email" type="email" autocomplete="email" required>
       <label for="signup-password">Parola</label>
@@ -40,24 +35,31 @@
       </div>
       <ul id="signup-guide" class="password-guide" hidden></ul>
       <label class="backup-choice"><input id="signup-backup" type="checkbox" checked> X Notes notlarımı hesabıma otomatik yedekle</label>
-      <div class="row"><button id="signup-submit" type="submit" class="primary" disabled>Üye ol</button></div>
+      <button id="signup-submit" type="submit" class="primary auth-submit" disabled>Üye ol</button>
     </form>
-    <form id="login">
+    <form id="login" class="auth-form">
       <label for="email">E-posta adresi</label>
       <input id="email" type="email" autocomplete="email" required>
-      <div id="login-password-panel" hidden>
+      <div>
         <label for="login-password">Parola</label>
         <div class="password-input">
-          <input id="login-password" type="password" autocomplete="current-password">
+          <input id="login-password" type="password" autocomplete="current-password" required>
           <button id="show-login-password" type="button" aria-pressed="false">Parolayı göster</button>
         </div>
       </div>
-      <div class="row">
-        <button id="login-submit" type="submit" class="primary" disabled>Giriş bağlantısı gönder</button>
-        <button id="password-mode" type="button" aria-pressed="false">Parolayla giriş</button>
-      </div>
+      <button id="forgot-password" class="auth-link" type="button">Şifremi unuttum</button>
+      <button id="login-submit" type="submit" class="primary auth-submit" disabled>Giriş yap</button>
+    </form>
+    <form id="forgot" class="auth-form" hidden>
+      <h2>Parolanı sıfırla</h2>
+      <p class="intro">Sıfırlama bağlantısını e-posta adresine gönderelim.</p>
+      <label for="forgot-email">E-posta adresi</label>
+      <input id="forgot-email" type="email" autocomplete="email" required>
+      <button id="forgot-submit" type="submit" class="primary auth-submit" disabled>Bağlantıyı gönder</button>
+      <button id="back-to-login" class="auth-link" type="button">Girişe dön</button>
     </form>
     <div id="signed-in" hidden>
+      <div id="account-details">
       <form id="account-profile" hidden>
         <h2>Profilim</h2>
         <img id="account-photo-preview" class="account-photo-preview" alt="Profil fotoğrafı" hidden>
@@ -87,7 +89,9 @@
         <button id="open-password" type="button">Parola belirle</button>
         <button id="sign-out" type="button">Çıkış yap</button>
       </div>
-      <form id="set-password" hidden>
+      </div>
+      <form id="set-password" class="auth-form" hidden>
+        <h2>Yeni parola</h2>
         <label for="new-password">Yeni parola</label>
         <div class="password-input">
           <input id="new-password" type="password" autocomplete="new-password" aria-describedby="password-guide" required>
@@ -105,7 +109,10 @@
       </form>
     </div>
     <p id="status" role="status">Hesap bağlantısı kontrol ediliyor…</p>
-    <a id="continue-locally" class="back" href="/x-notes/">X Notes’u üyeliksiz kullan</a>
+    <div id="local-storage-note" class="auth-storage">
+      <a id="continue-locally" href="/x-notes/">X Notes’u üyeliksiz kullan</a>
+      <p>Üyeliksiz kullanımda X Notes verileri bu tarayıcıda saklanır. Hesabına yedeklenen notları başka bir cihazda da açabilirsin.</p>
+    </div>
   </section>
 </main>
 </body>

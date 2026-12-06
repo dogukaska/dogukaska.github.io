@@ -11,9 +11,6 @@
 }
 .dc-tooltip[data-instant="false"] { animation: dc-tooltip-enter 130ms ease-out; }
 @keyframes dc-tooltip-enter { from { opacity: 0; transform: translateY(3px); } }
-.password-input { display: flex; align-items: stretch; gap: 6px; }
-.password-input input { min-width: 0; }
-.password-input button { flex: none; }
 .password-guide { margin: 6px 0; padding-inline-start: 20px; font-size: .875rem; color: var(--mute); }
 .password-guide li[data-met=true] { color: var(--ink); list-style: "✓ "; }
 .password-meter { display: flex; gap: 8px; align-items: center; font-size: .875rem; }
@@ -34,10 +31,6 @@
 @media (prefers-reduced-motion: reduce) { .dc-tooltip { animation: none !important; } }
 .dc-user-menu[hidden] { display: none; }
 #set-password { margin-block-start: 12px; }
-#login-password-panel { margin-block: 8px; }
-@media (max-width: 370px) {
-  .password-input { flex-wrap: wrap; }
-}
 #account-profile { margin-block-end: 16px; }
 .account-photo-preview { display: block; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
 
@@ -47,3 +40,27 @@
 .auth-storage strong { color: var(--ink); }
 #signup .backup-choice { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; }
 #signup .backup-choice input { margin-top: 4px; }
+
+.account-tool { max-width: 472px; }
+.account-tool .panel { padding: clamp(14px, 4vw, 24px); }
+.account-tool .auth-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.auth-modes button { border-color: transparent; }
+.auth-form { display: grid; gap: 8px; }
+.auth-form h2, .auth-form .intro { margin: 0 0 4px; }
+.auth-form label { margin-block: 0; }
+.auth-form .auth-submit { width: 100%; margin-top: 5px; }
+.auth-form .auth-link { justify-self: end; padding: 0 2px; min-height: 36px; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.auth-storage { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.auth-storage p { margin: 4px 0 0; }
+.password-input { position: relative; display: block; }
+.tool .password-input input { padding-inline-end: 46px; }
+.tool .password-reveal { position: absolute; inset-block: 0; inset-inline-end: 2px; display: grid; place-items: center; width: 42px; padding: 0; border: 0; background: transparent; color: var(--mute); }
+.tool .password-reveal:hover, .tool .password-reveal:focus-visible { color: var(--ink); }
+.eye-slash { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .18s ease, opacity .15s ease; }
+.password-reveal[aria-pressed="true"] .eye-slash { opacity: 1; stroke-dashoffset: 0; }
+.password-meter { min-height: 20px; }
+.password-segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100px; }
+.password-segments span { height: 4px; border-radius: 5px; background: var(--line); transition: background .15s ease; }
+.password-segments [data-filled="true"] { background: var(--ink); }
+.password-meter meter.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .eye-slash, .password-segments span { transition: none; } }
