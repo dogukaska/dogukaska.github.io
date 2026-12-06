@@ -590,11 +590,15 @@ test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async (
 });
 
 test("profil uzak denetimi beklerken aynı hesaptan açılır ve fotoğraf tekrar inmez", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("sb-fipnkknquezczlohssms-auth-token", "{}"));
   await page.route("**/hesap/cloud.js?*", route => route.fulfill({
     contentType: "text/javascript",
     body: `
       export class BackupConflict extends Error {}
-      export const available = async () => true;
+      const readiness = sessionStorage.getItem("delay-profile")
+        ? new Promise(resolve => { window.allowProfileService = resolve; })
+        : Promise.resolve(true);
+      export const available = () => readiness;
       let userId = "profile-cache-test";
       const listeners = new Set();
       const session = () => ({ user: { id: userId, email: "profil@example.test" } });
@@ -631,10 +635,14 @@ test("profil uzak denetimi beklerken aynı hesaptan açılır ve fotoğraf tekra
 
   await page.evaluate(() => sessionStorage.setItem("delay-profile", "true"));
   await page.reload();
-  await page.waitForFunction(() => typeof window.finishProfileHead === "function");
+  await page.waitForFunction(() => typeof window.allowProfileService === "function");
   await expect(page.locator("#account-display-name")).toHaveText("Hızlı Profil");
+  await expect(page.locator("#profile-avatar img")).toBeVisible();
+  expect(await page.evaluate(() => typeof window.finishProfileHead)).toBe("undefined");
   const edit = page.getByRole("button", { name: "Profili düzenle" });
   await expect(edit).toBeDisabled();
+  await page.evaluate(() => window.allowProfileService(true));
+  await page.waitForFunction(() => typeof window.finishProfileHead === "function");
   await page.evaluate(() => window.finishProfileHead());
   await expect(edit).toBeEnabled();
   expect(await page.evaluate(() => window.profileDownloads)).toBe(0);
@@ -642,6 +650,12 @@ test("profil uzak denetimi beklerken aynı hesaptan açılır ve fotoğraf tekra
     await page.setViewportSize({ width, height: 820 });
     await expectControlLayout(page.locator(".account-topbar"), ".account-home, .account-toolbar button");
   }
+  await page.goto("/");
+  await page.waitForFunction(() => typeof window.allowProfileService === "function");
+  await expect(page.locator("#catalog-account-photo")).toBeVisible();
+  expect(await page.evaluate(() => window.profileDownloads)).toBe(0);
+  await page.goto("/hesap/");
+  await expect(page.locator("#account-display-name")).toHaveText("Hızlı Profil");
   await page.evaluate(() => window.switchProfileAccount());
   await expect(page.locator("#account-display-name")).toHaveText("Profilim");
   await expect(page.locator("#profile-avatar img")).toHaveCount(0);

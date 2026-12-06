@@ -4,7 +4,7 @@ import { accountMenu } from "./menu.js?v=1";
 import { passwordField, passwordStrength } from "./password.js?v=2";
 import { tooltips } from "./tooltip.js?v=2";
 
-import { watchProfile } from "./profile.js?v=3";
+import { watchProfile } from "./profile.js?v=4";
 
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;
@@ -26,6 +26,10 @@ let signupEnabled = false;
 let accountUser;
 let sharedProfile;
 let avatarUrl;
+let paintedPhoto;
+let paintedInitials;
+let accountStarted = false;
+let profileWatcher;
 let changingPassword = false;
 const recoveryKey = "dc:password-recovery";
 
@@ -67,13 +71,17 @@ function paintIdentity() {
   $("account-display-name").textContent = $("menu-name").textContent = name;
   $("account-email").textContent = $("address").textContent = email;
 
-  if (avatarUrl) URL.revokeObjectURL(avatarUrl);
-  avatarUrl = profile?.photo ? URL.createObjectURL(profile.photo) : null;
-  const initials = profile?.name
+  const photo = profile?.photo ?? null;
+  const initials = (profile?.name
     ? profile.name.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("")
-    : Array.from(email)[0] || "H";
+    : Array.from(email)[0] || "H").toLocaleUpperCase("tr-TR");
+  if (photo === paintedPhoto && (photo || initials === paintedInitials)) return;
+  paintedPhoto = photo;
+  paintedInitials = initials;
+  if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+  avatarUrl = photo ? URL.createObjectURL(photo) : null;
   for (const avatar of [$("profile-avatar"), $("menu-avatar")]) {
-    if (!avatarUrl) { avatar.textContent = initials.toLocaleUpperCase("tr-TR"); continue; }
+    if (!avatarUrl) { avatar.textContent = initials; continue; }
     const portrait = new Image();
     portrait.src = avatarUrl;
     portrait.alt = "";
@@ -131,7 +139,7 @@ async function checkSignup() {
 }
 
 async function start() {
-  if (!await available()) throw Error("Account service unavailable");
+  const readiness = available();
   const callback = new URL(location.href);
   const client = await connect();
   const authListener = client.auth.onAuthStateChange((event, session) => {
@@ -156,17 +164,16 @@ async function start() {
     authListener?.data?.subscription?.unsubscribe();
     throw error;
   });
-  checkingSession = false;
-  connected = true;
-  status("");
+  if (session) {
+    checkingSession = false;
+    status("");
+  }
   render(session);
   if (!recovering && (callback.searchParams.has("error_code") || new URL(location.href).searchParams.has("code")
     || new URLSearchParams(callback.hash.slice(1)).has("error_code"))) {
     status("E-posta bağlantısı geçersiz veya süresi dolmuş. Bağlantıyı isteyen tarayıcıdan açmayı dene.");
   }
-  setupProfile().catch(() => status("Profil servisi açılamadı."));
-
-  checkSignup();
+  profileWatcher = setupProfile().catch(() => { status("Profil servisi açılamadı."); return null; });
   $("signup").addEventListener("submit", async event => {
     event.preventDefault();
     if (submitting || !connected || !signupEnabled) return;
@@ -260,6 +267,8 @@ async function start() {
     } catch { status("Çıkış işlemi tamamlanamadı."); }
     finally { button.disabled = false; }
   });
+  accountStarted = true;
+  await enableAccount(readiness);
 }
 async function setupProfile() {
   const form = $("account-profile");
@@ -357,14 +366,34 @@ async function setupProfile() {
       if (form.hidden && !edit.disabled) edit.focus();
     }
   });
+  return shared;
 }
+
+async function enableAccount(readiness = available()) {
+  if (!await readiness) throw Error("Hesap hizmeti şu anda kullanılamıyor.");
+  checkingSession = false;
+  connected = true;
+  if ($("status").textContent === "Oturum kontrol ediliyor…") status("");
+  renderAuth();
+  void checkSignup();
+}
+
 const retryAccount = $("retry-account");
 function openAccount() {
   retryAccount.hidden = true;
-  checkingSession = true;
-  status("Oturum kontrol ediliyor…");
-  renderAuth();
-  void start().catch(() => {
+  const retry = accountStarted;
+  if (!signedIn) {
+    checkingSession = true;
+    status("Oturum kontrol ediliyor…");
+    renderAuth();
+  }
+  const opening = retry ? enableAccount() : start();
+  void opening.then(async () => {
+    if (!retry) return;
+    status("");
+    const watcher = await profileWatcher;
+    await watcher?.refresh();
+  }).catch(() => {
     checkingSession = false;
     renderAuth();
     status("Hesap hizmeti şu anda kullanılamıyor.");
