@@ -9,14 +9,24 @@ let readiness;
 
 export function available() {
   if (!configured) return Promise.resolve(false);
-  const options = { headers: { apikey: publishableKey }, cache: "no-store" };
-  readiness ??= Promise.all([
-    fetch(projectUrl + "/rest/v1/dc_backup_heads?select=revision&limit=0", options).then(response => response.json()),
-    fetch(projectUrl + "/rest/v1/rpc/dc_backup_ready", options).then(async response => response.ok && await response.json() === true),
-  ]).then(([error, ready]) => {
-    // The installed table must explicitly deny anonymous access.
-    return ready && error.code === "42501" && /dc_backup_heads/.test(error.message || "");
-  }).catch(() => false);
+  if (!readiness) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const options = { headers: { apikey: publishableKey }, cache: "no-store", signal: controller.signal };
+    readiness = Promise.all([
+      fetch(projectUrl + "/rest/v1/dc_backup_heads?select=revision&limit=0", options).then(response => response.json()),
+      fetch(projectUrl + "/rest/v1/rpc/dc_backup_ready", options).then(async response => response.ok && await response.json() === true),
+    ]).then(([error, ready]) => {
+      // The installed table must explicitly deny anonymous access.
+      return ready && error.code === "42501" && /dc_backup_heads/.test(error.message || "");
+    }).catch(() => false).then(ready => {
+      if (!ready) readiness = null;
+      return ready;
+    }).finally(() => {
+      clearTimeout(timer);
+      controller.abort();
+    });
+  }
   return readiness;
 }
 

@@ -131,15 +131,10 @@ async function checkSignup() {
 }
 
 async function start() {
-  if (!await available()) {
-    checkingSession = false;
-    renderAuth();
-    status("Hesap hizmeti şu anda kullanılamıyor.");
-    return;
-  }
+  if (!await available()) throw Error("Account service unavailable");
   const callback = new URL(location.href);
   const client = await connect();
-  client.auth.onAuthStateChange((event, session) => {
+  const authListener = client.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
       clearRecovery();
       expandMenu(false);
@@ -157,7 +152,10 @@ async function start() {
       $("new-password").focus();
     }
   });
-  const session = await currentSession();
+  const session = await currentSession().catch(error => {
+    authListener?.data?.subscription?.unsubscribe();
+    throw error;
+  });
   checkingSession = false;
   connected = true;
   status("");
@@ -360,8 +358,18 @@ async function setupProfile() {
     }
   });
 }
-start().catch(() => {
-  checkingSession = false;
+const retryAccount = $("retry-account");
+function openAccount() {
+  retryAccount.hidden = true;
+  checkingSession = true;
+  status("Oturum kontrol ediliyor…");
   renderAuth();
-  status("Hesap servisi açılamadı. Biraz sonra yeniden dene.");
-});
+  void start().catch(() => {
+    checkingSession = false;
+    renderAuth();
+    status("Hesap hizmeti şu anda kullanılamıyor.");
+    retryAccount.hidden = false;
+  });
+}
+retryAccount.addEventListener("click", openAccount);
+openAccount();

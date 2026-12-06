@@ -646,3 +646,40 @@ test("profil uzak denetimi beklerken aynı hesaptan açılır ve fotoğraf tekra
   await expect(page.locator("#account-display-name")).toHaveText("Profilim");
   await expect(page.locator("#profile-avatar img")).toHaveCount(0);
 });
+
+test("hesap bağlantısı zaman aşımından sonra aynı sayfada yeniden denenebilir", async ({ page }) => {
+  await page.clock.install();
+  const headers = { "access-control-allow-origin": "*" };
+  await page.route("**/rest/v1/rpc/dc_backup_ready", route => route.fulfill({ headers, json: true }));
+  await page.route("**/auth/v1/settings", route => route.fulfill({
+    headers, json: { mailer_autoconfirm: true, disable_signup: false },
+  }));
+
+  let waiting;
+  let checks = 0;
+  await page.route("**/rest/v1/dc_backup_heads?*", route => {
+    checks += 1;
+    if (checks === 1) {
+      waiting = route;
+      return;
+    }
+    return route.fulfill({
+      status: 401, headers, json: { code: "42501", message: "permission denied for table dc_backup_heads" },
+    });
+  });
+
+  await page.goto("/hesap/");
+  await expect.poll(() => checks).toBe(1);
+  await expect(page.locator("#auth-modes")).toBeHidden();
+  await page.clock.fastForward(8100);
+  const retry = page.getByRole("button", { name: "Bağlantıyı yeniden dene" });
+  await expect(retry).toBeVisible();
+  await expect(page.locator("#status")).toHaveText("Hesap hizmeti şu anda kullanılamıyor.");
+  await waiting.abort();
+  await page.locator("#email").fill("profil@example.test");
+  await retry.click();
+  await expect(page.locator("#login-submit")).toBeEnabled();
+  await expect(page.locator("#email")).toHaveValue("profil@example.test");
+  await expect(retry).toBeHidden();
+  expect(checks).toBe(2);
+});
