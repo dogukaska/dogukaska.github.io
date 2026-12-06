@@ -1,3 +1,4 @@
+import { projectUrl, publishableKey } from "./config.js?v=1";
 import { available, connect, currentSession } from "./cloud.js?v=2";
 import { accountMenu } from "./menu.js?v=1";
 import { passwordField, passwordStrength } from "./password.js?v=2";
@@ -20,37 +21,36 @@ let signedIn = false;
 let recovering = false;
 let connected = false;
 let submitting = false;
+let signupEnabled = false;
 const recoveryKey = "dc:password-recovery";
-const submitButtons = [$("login-submit"), $("signup-submit"), $("forgot-submit")];
 
 function renderAuth() {
-  $("auth-modes").hidden = signedIn || view === "forgot";
+  $("auth-modes").hidden = signedIn;
   $("local-storage-note").hidden = signedIn;
-  for (const form of ["login", "signup", "forgot"]) $(form).hidden = signedIn || view !== form;
+  for (const form of ["login", "signup"]) $(form).hidden = signedIn || view !== form;
   $("signed-in").hidden = !signedIn;
   $("account-details").hidden = recovering;
   if (recovering) $("set-password").hidden = false;
   $("choose-login").setAttribute("aria-pressed", String(view === "login"));
   $("choose-signup").setAttribute("aria-pressed", String(view === "signup"));
-  for (const button of submitButtons) button.disabled = !connected || submitting;
+  $("login-submit").disabled = !connected || submitting;
+  $("signup-submit").disabled = !connected || submitting || !signupEnabled;
 }
 
 function chooseView(next) {
   if (next === view || submitting) return;
-  const email = ({ login: $("email"), signup: $("signup-email"), forgot: $("forgot-email") })[view].value;
+  const email = $(view === "login" ? "email" : "signup-email").value;
   closeLoginPassword();
   resetSignupPassword();
   view = next;
-  const input = ({ login: $("email"), signup: $("signup-email"), forgot: $("forgot-email") })[view];
+  const input = $(view === "login" ? "email" : "signup-email");
   input.value = email;
   if (connected) status("");
   renderAuth();
-  if (next === "forgot" || document.activeElement === document.body) input.focus();
+  if (document.activeElement === document.body) input.focus();
 }
 $("choose-signup").addEventListener("click", () => chooseView("signup"));
 $("choose-login").addEventListener("click", () => chooseView("login"));
-$("forgot-password").addEventListener("click", () => chooseView("forgot"));
-$("back-to-login").addEventListener("click", () => chooseView("login"));
 renderAuth();
 
 function render(session, event) {
@@ -82,6 +82,22 @@ theme.addEventListener("change", () => {
   if (value === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = value;
 });
+
+async function checkSignup() {
+  try {
+    const response = await fetch(projectUrl + "/auth/v1/settings", {
+      headers: { apikey: publishableKey }, cache: "no-store",
+    });
+    if (!response.ok) throw Error();
+    const settings = await response.json();
+    signupEnabled = settings.mailer_autoconfirm === true && settings.disable_signup === false;
+    if (!signupEnabled) $("signup-status").textContent = "Doğrulamasız üyelik henüz etkin değil.";
+  } catch {
+    $("signup-status").textContent = "Üyelik ayarları şu anda kontrol edilemiyor.";
+  }
+  $("signup-status").hidden = signupEnabled;
+  renderAuth();
+}
 
 async function start() {
   if (!await available()) {
@@ -118,10 +134,10 @@ async function start() {
   }
   setupProfile().catch(() => status("Profil servisi açılamadı."));
 
-  const redirectTo = new URL("./", location.href).href;
+  checkSignup();
   $("signup").addEventListener("submit", async event => {
     event.preventDefault();
-    if (submitting || !connected) return;
+    if (submitting || !connected || !signupEnabled) return;
     submitting = true;
     renderAuth();
     status("Üyelik oluşturuluyor…");
@@ -130,18 +146,17 @@ async function start() {
       const { data, error } = await client.auth.signUp({
         email: $("signup-email").value.trim(),
         password: $("signup-password").value,
-        options: { emailRedirectTo: redirectTo, data: { x_notes_backup: backup } },
+        options: { data: { x_notes_backup: backup } },
       });
       if (error) {
         status("Üyelik açılamadı. Adresini ve parola koşullarını kontrol et.");
         return;
       }
-      if (data.user?.id && (data.session || data.user.identities?.length)) {
-        try { localStorage.setItem("dc:xnotes:sync:" + data.user.id, String(backup)); } catch {}
+      if (data.session?.user.id) {
+        try { localStorage.setItem("dc:xnotes:sync:" + data.session.user.id, String(backup)); } catch {}
       }
       resetSignupPassword();
-      status(data.session ? "Hesabın hazır. X Notes’u açabilirsin."
-        : "Üyeliğini tamamlamak için gelen kutundaki doğrulama bağlantısını bu tarayıcıda aç.");
+      status(data.session ? "Hesabın hazır. X Notes’u açabilirsin." : "Üyelik oturumu açılamadı. Biraz sonra tekrar dene.");
     } catch { status("Üyelik açılamadı. Biraz sonra tekrar dene."); }
     finally { submitting = false; renderAuth(); }
   });
@@ -158,20 +173,6 @@ async function start() {
       });
       status(error ? "Giriş yapılamadı. E-posta adresini ve parolanı kontrol et." : "");
     } catch { status("Giriş yapılamadı. Biraz sonra tekrar dene."); }
-    finally { submitting = false; renderAuth(); }
-  });
-
-  $("forgot").addEventListener("submit", async event => {
-    event.preventDefault();
-    if (submitting || !connected) return;
-    submitting = true;
-    renderAuth();
-    status("Bağlantı isteniyor…");
-    try {
-      const { error } = await client.auth.resetPasswordForEmail($("forgot-email").value.trim(), { redirectTo });
-      if (error?.status === 429 || error?.status >= 500) status("Bağlantı gönderilemedi. Biraz sonra tekrar dene.");
-      else status("Bu adrese ait bir hesap varsa sıfırlama bağlantısı gönderilir. Bağlantıyı bu tarayıcıda aç.");
-    } catch { status("Bağlantı gönderilemedi. Biraz sonra tekrar dene."); }
     finally { submitting = false; renderAuth(); }
   });
 
@@ -214,7 +215,7 @@ async function start() {
         status("Parola kaydedildi.");
       }
     } catch { status("Parola kaydedilemedi."); }
-    finally { button.disabled = false; }
+    finally { button.disabled = $("cancel-password").disabled = false; }
   });
   $("sign-out").addEventListener("click", async event => {
     const button = event.currentTarget;

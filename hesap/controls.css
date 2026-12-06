@@ -49,7 +49,6 @@
 .auth-form h2, .auth-form .intro { margin: 0 0 4px; }
 .auth-form label { margin-block: 0; }
 .auth-form .auth-submit { width: 100%; margin-top: 5px; }
-.auth-form .auth-link { justify-self: end; padding: 0 2px; min-height: 36px; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .auth-storage { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .auth-storage p { margin: 4px 0 0; }
 .auth-storage a { color: var(--ink); text-underline-offset: 3px; }

@@ -36,7 +36,11 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   await expect(page.locator("#login")).toBeVisible();
 });
 
-test("hesap parolayla açılır ve e-posta bağlantısı parola sıfırlamaya ayrılır", async ({ page }) => {
+test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ page }) => {
+  let autoConfirm = false;
+  await page.route("**/auth/v1/settings", route => route.fulfill({
+    json: { mailer_autoconfirm: autoConfirm, disable_signup: false },
+  }));
   await page.route("**/hesap/cloud.js?*", route => route.fulfill({
     contentType: "text/javascript",
     body: `
@@ -46,7 +50,6 @@ test("hesap parolayla açılır ve e-posta bağlantısı parola sıfırlamaya ay
       const account = { user: { id: "fixture", email: "hesap@example.test" } };
       const listeners = new Set();
       window.authCalls = [];
-      window.recovery = () => { for (const listener of listeners) listener("PASSWORD_RECOVERY", account); };
       export const currentSession = async () => null;
       export const connect = async () => ({ auth: {
         onAuthStateChange: listener => listeners.add(listener),
@@ -54,9 +57,10 @@ test("hesap parolayla açılır ve e-posta bağlantısı parola sıfırlamaya ay
           window.authCalls.push(["login", email, password]);
           return { error: { status: 400 } };
         },
-        async resetPasswordForEmail(email, { redirectTo }) {
-          window.authCalls.push(["reset", email, new URL(redirectTo).pathname]);
-          return {};
+        async signUp({ email, password, options }) {
+          window.authCalls.push(["signup", email, password, options]);
+          for (const listener of listeners) listener("SIGNED_IN", account);
+          return { data: { session: account } };
         },
         async updateUser({ password }) {
           window.authCalls.push(["update", password]);
@@ -67,27 +71,33 @@ test("hesap parolayla açılır ve e-posta bağlantısı parola sıfırlamaya ay
   }));
   await page.goto("/hesap/");
   const login = page.locator("#login");
+  await expect(login.getByRole("button", { name: "Şifremi unuttum" })).toHaveCount(0);
   await login.getByLabel("E-posta adresi").fill("hesap@example.test");
   await login.getByLabel("Parola", { exact: true }).fill("Örnek1!parola");
   await login.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await expect(page.locator("#status")).toContainText("Giriş yapılamadı");
+  await page.locator("#choose-signup").click();
+  await expect(page.locator("#signup-status")).toHaveText("Doğrulamasız üyelik henüz etkin değil.");
+  await expect(page.locator("#signup-submit")).toBeDisabled();
 
-  await login.getByRole("button", { name: "Şifremi unuttum" }).click();
-  const forgot = page.locator("#forgot");
-  await expect(forgot.getByLabel("E-posta adresi")).toHaveValue("hesap@example.test");
-  await forgot.getByRole("button", { name: "Bağlantıyı gönder" }).click();
-  await expect(page.locator("#status")).toContainText("sıfırlama bağlantısı");
-  await expect(page.locator("#set-password")).toBeHidden();
+  autoConfirm = true;
+  await page.goto("/hesap/#uye-ol");
+  await page.reload();
+  const signup = page.locator("#signup");
+  await signup.getByLabel("E-posta adresi").fill("hesap@example.test");
+  await signup.getByLabel("Parola", { exact: true }).fill("Örnek1!parola");
+  await signup.getByRole("button", { name: "Üye ol", exact: true }).click();
+  await expect(page.locator("#status")).toHaveText("Hesabın hazır. X Notes’u açabilirsin.");
+  await expect(page.locator("#account-details")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("dc:xnotes:sync:fixture"))).toBe("true");
 
-  await page.evaluate(() => window.recovery());
-  await expect(page.locator("#account-details")).toBeHidden();
+  await page.getByRole("button", { name: "Hesap seçenekleri" }).click();
+  await page.getByRole("button", { name: "Parola belirle" }).click();
   await page.getByLabel("Yeni parola").fill("Yeni1!örnekParola");
   await page.getByRole("button", { name: "Parolayı kaydet" }).click();
   await expect(page.locator("#status")).toHaveText("Parola kaydedildi.");
-  await expect(page.locator("#account-details")).toBeVisible();
   expect(await page.evaluate(() => window.authCalls)).toEqual([
-    ["login", "hesap@example.test", "Örnek1!parola"],
-    ["reset", "hesap@example.test", "/hesap/"],
+    ["signup", "hesap@example.test", "Örnek1!parola", { data: { x_notes_backup: true } }],
     ["update", "Yeni1!örnekParola"],
   ]);
 });
