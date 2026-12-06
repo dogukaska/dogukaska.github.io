@@ -1,6 +1,6 @@
-import { CATEGORIES } from "./apps.js?v=20261205harfiyen";
+import { CATEGORIES } from "./apps.js?v=20261206tools";
 import { icon } from "./icons.js?v=20261204tools2";
-import { setupCatalogSearch } from "./catalog-search.js?v=20261203a";
+import { setupCatalogSearch } from "./catalog-search.js?v=20261206tools";
 
 const pinKey = "dijital-caki-sabitlenenler-v1";
 const defaultPins = ["/belge/", "/qr/oku/"];

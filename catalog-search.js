@@ -1,5 +1,8 @@
 const normalize = text => text.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replaceAll("ı", "i");
 
+const mergeQueries = new Set(["pdf birlestir", "pdf birlestirme", "pdfleri birlestir"]);
+const mergePath = "/belge/pdf/?arac=birlestir";
+
 export function setupCatalogSearch({ catalog, picker, grid }) {
   const input = document.getElementById("tool-search");
   const back = document.getElementById("category-back");
@@ -12,8 +15,9 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
       categoryHash = location.hash;
       input.value = "";
     }
-    const text = normalize(input.value).trim();
-    const query = text.split(/\s+/);
+    const text = normalize(input.value).trim().replace(/\s+/g, " ");
+    const merge = mergeQueries.has(text.replace(/^pdf['’]leri\b/, "pdfleri"));
+    const query = text.replace(/\bkare kod\b/g, "karekod").split(" ");
     const searching = Boolean(text);
     const selected = groups.find(group => "#" + group.id === categoryHash);
     catalog.classList.toggle("catalog-searching", searching);
@@ -26,7 +30,9 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
       let count = 0;
       for (const entry of group.querySelectorAll("[data-search]")) {
         const keywords = searching ? normalize(entry.dataset.search) : "";
-        entry.hidden = searching && !query.every(word => keywords.includes(word));
+        entry.hidden = searching && (merge
+          ? entry.querySelector(".app").getAttribute("href") !== mergePath
+          : !query.every(word => keywords.includes(word)));
         if (!entry.hidden) count++;
       }
       group.hidden = searching ? !count : group !== selected;

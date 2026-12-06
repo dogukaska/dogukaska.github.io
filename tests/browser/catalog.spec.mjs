@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
+import { expectControlLayout, widths } from "./control-layout.mjs";
 import { download, test } from "./fixtures.mjs";
 
 async function openCategory(page, name) {
@@ -310,4 +311,29 @@ test("bağlantı temizleme ve JSON biçimlendirme özgün değerleri korur", asy
   await page.locator("#run").click();
   await expect(page.getByRole("status")).toContainText("Geçersiz JSON");
   await expect(page.locator("#download")).toBeDisabled();
+});
+
+test("PDF birleştirme ve kare kod sorguları ilgili araçları açar", async ({ page }) => {
+  await page.goto("/");
+  const input = page.getByRole("searchbox", { name: "Araç ara" });
+  const results = page.locator("#grid li:not([hidden]) .app:visible");
+  const merge = "/belge/pdf/?arac=birlestir";
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const query of ["PDF birleştir", "PDF birleştirme", "PDF’leri birleştir", "PDF'LERİ  BİRLEŞTİR"]) {
+      await input.fill(query);
+      await expect(results).toHaveCount(1);
+      await expect(results.first()).toHaveAttribute("href", merge);
+    }
+    await expectControlLayout(page.getByRole("search"), "svg, input");
+    await expectControlLayout(page.locator("#grid #belge li:visible"), ":scope > .app, :scope > button", 0);
+    for (const query of ["Kare kod", "karekod"]) {
+      await input.fill(query);
+      await expect(results).toHaveCount(2);
+      expect(await results.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(["/qr/", "/qr/oku/"]);
+    }
+  }
+  await input.fill("pdf birleştirme");
+  await results.first().click();
+  await expect(page.getByRole("heading", { name: "PDF Birleştir" })).toBeVisible();
 });

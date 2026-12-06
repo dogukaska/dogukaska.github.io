@@ -1,0 +1,17 @@
+.rename-tool { max-width: 640px; }
+.rename-fields { display: grid; gap: 12px; }
+.rename-fields > div, .rename-fields input { min-width: 0; }
+.rename-fields input { max-width: 100%; }
+@media (min-width: 480px) {
+  .rename-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#rename-preview { width: 100%; table-layout: fixed; border-collapse: collapse; }
+#rename-preview th, #rename-preview td {
+  padding: .5rem 0;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+#rename-preview :is(th, td) + :is(th, td) { padding-inline-start: .75rem; }
+.rename-tool progress { width: 100%; accent-color: var(--ink); }

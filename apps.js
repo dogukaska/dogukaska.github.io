@@ -55,6 +55,7 @@ export const CATEGORIES = [
     { name: "Dosya Paylaşımı", desc: "100 MB’a kadar dosyayı bağlantı veya QR ile gönder", terms: "görsel resim fotoğraf pdf zip belge orijinal kalite qr link gönder", url: "/foto/paylas/", icon: "file" },
     { name: "Arşiv Açıcı", desc: "ZIP, RAR ve 7z dosyalarının içini aç", terms: "arşiv sıkıştırma çıkart unzip winrar parola", url: "/dosya/arsiv/", icon: "file" },
     { name: "Dosya Sıkıştırıcı", desc: "Dosyaları kendi biçiminde veya arşiv olarak kayıpsız sıkıştır", terms: "dosya küçült sıkıştırma zip tar xz lzma arşiv kayıpsız pdf png word excel powerpoint epub", url: "/dosya/sikistir/", icon: "file" },
+    { name: "Toplu Dosya Adlandır", desc: "Dosyaları sırayla adlandır ve ZIP indir", terms: "dosya adı değiştir yeniden adlandırma önek numara toplu zip", url: "/dosya/toplu-adlandir/", icon: "file" },
     { name: "ZIP Oluştur", desc: "Dosyaları tek arşive topla", terms: "zip sıkıştır paketle arşiv dosyalar arşivleme", url: "/dosya/zip-olustur/", icon: "file" },
     { name: "Kopya Dosyaları Bul", desc: "Aynı içerikli dosyaları ve kapladıkları alanı gör", terms: "yinelenen mükerrer kopya dosya klasör karşılaştır disk boyut büyük dosyalar", url: "/dosya/kopya-bul/", icon: "file" },
     { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo", url: "/metin-veri/excel/", icon: "file" },

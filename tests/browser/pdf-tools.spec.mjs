@@ -1,6 +1,8 @@
 import { expect } from "@playwright/test";
+import { expectControlLayout, widths } from "./control-layout.mjs";
 import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { test } from "./fixtures.mjs";
@@ -207,4 +209,100 @@ test("GIF filigranı hareketi ve kare sürelerini korur", async ({ page }) => {
     return decompressFrames(parsed, true).map(frame => frame.delay);
   }, [...out.bytes]);
   expect(frames).toEqual([160, 240]);
+});
+
+for (const mode of ["Belge", "Kitap"]) {
+  test(`${mode} taramasından üretilen PDF yeniden seçilmeden PDF Küçült’e gelir`, async ({ page, context }) => {
+    test.setTimeout(75_000);
+    const requestsWithBody = [];
+    context.on("request", request => {
+      if (request.postDataBuffer()) requestsWithBody.push(request.url());
+    });
+    await context.addInitScript(() => {
+      window.addEventListener("message", async event => {
+        if (event.data?.type !== "dijital-caki:tarayici-pdf") return;
+        const bytes = await event.data.blob.arrayBuffer();
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        window.scannedPdfDigest = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+      });
+    });
+    await page.goto("/belge/");
+    const book = mode === "Kitap";
+    const image = { name: "Türkçe tarama.png", mimeType: "image/png", buffer: await ocrImage(page) };
+    if (book) {
+      await page.getByRole("tab", { name: "Kitap" }).click();
+      await page.locator("#bk-title").fill("İzmir’de Bir Gün");
+      await page.locator("#bk-pick").setInputFiles(image);
+      await page.getByRole("button", { name: "İç sayfa", exact: true }).click();
+      await expect(page.locator("#bk-pages li")).toHaveCount(1);
+      await expect(page.locator("#bk-pages .pending")).toHaveCount(0, { timeout: 25_000 });
+    } else {
+      await page.locator("#pick").setInputFiles(image);
+      await expect(page.locator("#pages img")).toHaveAttribute("src", /^blob:/, { timeout: 25_000 });
+      if (await page.locator("#ed-ok").isVisible()) await page.locator("#ed-ok").click();
+      await expect(page.locator("#edit")).toBeHidden();
+    }
+
+    const original = await download(page, book ? "Kitabı PDF yap" : "PDF indir");
+    expect((await PDFDocument.load(original.bytes)).getPageCount()).toBe(1);
+    const transfer = page.getByRole("button", { name: "PDF Küçült’te aç" });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 820 });
+      await expectControlLayout(transfer.locator(".."), "button");
+    }
+    const [compressor] = await Promise.all([page.waitForEvent("popup"), transfer.click()]);
+    await expect(compressor).toHaveURL(/arac=kucult&aktarim=tarayici/);
+    await expect(compressor.locator("#file-info")).toContainText(original.name + " · 1 sayfa");
+    await expect(compressor.locator("#file")).toHaveValue("");
+    await expect(compressor.locator("#run")).toBeEnabled();
+    await expect.poll(() => compressor.evaluate(() => window.scannedPdfDigest)).toBe(
+      createHash("sha256").update(original.bytes).digest("hex"),
+    );
+    for (const width of widths) {
+      await compressor.setViewportSize({ width, height: 820 });
+      for (const method of ["lossless", "raster"]) {
+        await compressor.locator("#compress-mode").selectOption(method);
+        await expectControlLayout(compressor.locator("#settings .panel").first(), "input, select");
+      }
+    }
+    await compressor.locator("#resolution").fill("72");
+    await compressor.locator("#quality").fill("35");
+    const [compressed] = await Promise.all([
+      compressor.waitForEvent("download"),
+      compressor.locator("#run").click(),
+    ]);
+    expect(compressed.suggestedFilename()).toBe(original.name.replace(/\.pdf$/, "-kucultulmus.pdf"));
+    const smaller = await readFile(await compressed.path());
+    expect(smaller.length).toBeLessThan(original.bytes.length);
+    expect((await PDFDocument.load(smaller)).getPageCount()).toBe(1);
+    expect(requestsWithBody).toEqual([]);
+    expect(await compressor.evaluate(async () => (await indexedDB.databases()).map(db => db.name))).not.toContain("paylasim");
+    await compressor.close();
+  });
+}
+
+test("PDF aktarımı engellenirse taranan dosya elle seçilebilir", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => { window.open = () => null; });
+  await page.goto("/belge/");
+  await page.locator("#pick").setInputFiles({ name: "tarama.png", mimeType: "image/png", buffer: await ocrImage(page) });
+  await expect(page.locator("#pages img")).toHaveAttribute("src", /^blob:/, { timeout: 25_000 });
+  if (await page.locator("#ed-ok").isVisible()) await page.locator("#ed-ok").click();
+  await expect(page.locator("#edit")).toBeHidden();
+  const original = await download(page);
+  await page.getByRole("button", { name: "PDF Küçült’te aç" }).click();
+  const fallback = page.getByRole("link", { name: "PDF Küçült’ü aç" });
+  await expect(page.locator("#doc-compress-fallback")).toContainText("indirdiğin dosyayı seç");
+  const [compressor] = await Promise.all([page.waitForEvent("popup"), fallback.click()]);
+  await expect(compressor.locator("#file")).toBeEnabled();
+  await compressor.locator("#file").setInputFiles({ name: original.name, mimeType: "application/pdf", buffer: original.bytes });
+  await expect(compressor.locator("#file-info")).toContainText("1 sayfa");
+  await expect(compressor.locator("#run")).toBeEnabled();
+});
+
+test("PDF Küçült, tarayıcı sekmesi yoksa elle seçim sunar", async ({ page }) => {
+  await page.goto("/belge/pdf-araclari/?arac=kucult&aktarim=tarayici");
+  await expect(page.locator("#status")).toContainText("İndirdiğin PDF’i seç");
+  await expect(page.locator("#file")).toBeEnabled();
+  await expect(page.locator("#run")).toBeDisabled();
 });

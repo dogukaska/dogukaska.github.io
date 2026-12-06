@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toplu Dosya Adlandır · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="/gunluk/style.css?v=1">
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="/theme.js?v=20261126c"></script>
+<script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+<main class="tool daily rename-tool">
+<header>
+  <a class="back" href="/#dosya">Uygulamalar</a>
+  <h1>Toplu Dosya Adlandır</h1>
+  <p class="intro">Dosyaları seçim sırasına göre numaralandır. Orijinaller cihazında olduğu gibi kalır.</p>
+</header>
+<form id="rename-form" class="panel">
+  <div class="rename-fields">
+    <div>
+      <label for="rename-files">Dosya ekle</label>
+      <input id="rename-files" type="file" multiple disabled>
+    </div>
+    <div>
+      <label for="rename-prefix">Dosya adı öneki</label>
+      <input id="rename-prefix" maxlength="64" placeholder="tatil" autocomplete="off" aria-describedby="rename-hint">
+    </div>
+  </div>
+  <p id="rename-hint" class="muted">Örnek dosya adı tatil-001.jpg</p>
+  <table id="rename-preview" aria-label="Dosya adları önizlemesi" hidden>
+    <thead><tr><th scope="col">Eski ad</th><th scope="col">Yeni ad</th></tr></thead>
+    <tbody id="rename-rows"></tbody>
+  </table>
+  <div class="row">
+    <button type="submit" id="rename-run" class="primary" disabled>ZIP indir</button>
+    <button type="button" id="rename-clear" hidden>Listeyi temizle</button>
+  </div>
+  <progress id="rename-progress" max="100" value="0" aria-label="ZIP oluşturma ilerlemesi" hidden></progress>
+  <p id="rename-status" role="status"></p>
+</form>
+</main>
+</body>
+</html>

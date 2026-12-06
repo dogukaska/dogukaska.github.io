@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { expect } from "@playwright/test";
+import { expectControlLayout, widths } from "./control-layout.mjs";
 import { test } from "./fixtures.mjs";
 
 const require = createRequire(import.meta.url);
@@ -291,4 +292,54 @@ test("PNG renk, şeffaflık ve metaveriyi korurken Word aynı uzantıyla küçü
   expect(contents.length).toBeLessThan(docx.length);
   const zip = await JSZip.loadAsync(contents, { checkCRC32: true });
   expect(await zip.file("word/document.xml").async("string")).toBe(document);
+});
+
+test("toplu adlandırma önizlemedeki adlarla tek ZIP üretir ve dosyaları değiştirmez", async ({ page }) => {
+  await page.goto("/#dosya");
+  await page.getByRole("link", { name: /Toplu Dosya Adlandır/ }).click();
+  const files = page.getByLabel("Dosya ekle");
+  const prefix = page.getByLabel("Dosya adı öneki");
+  const run = page.getByRole("button", { name: "ZIP indir" });
+  await expect(files).toBeEnabled();
+  await expect(run).toBeDisabled();
+  const originals = [
+    ["IMG_3821.JPG", "Birinci dosya"],
+    ["IMG_3821.JPG", "Aynı adlı ikinci dosya"],
+    ["çok-uzun-fotoğraf-adı-".repeat(4) + ".png", "Üçüncü dosya"],
+    ["uzantısız", ""],
+    [".gitignore", "x"],
+    ["arşiv.TAR.GZ", "Örnek arşiv içeriği"],
+  ];
+  await files.setInputFiles(originals.slice(0, 2).map(([name, body]) => ({ name, mimeType: "application/octet-stream", buffer: Buffer.from(body) })));
+  await files.setInputFiles(originals.slice(2).map(([name, body]) => ({ name, mimeType: "application/octet-stream", buffer: Buffer.from(body) })));
+  await prefix.fill("../tatil");
+  await expect(run).toBeDisabled();
+  await expect(page.getByRole("status")).toContainText("geçerli bir dosya adı");
+  await prefix.fill("İzmir tatili");
+  const names = ["İzmir tatili-001.JPG", "İzmir tatili-002.JPG", "İzmir tatili-003.png", "İzmir tatili-004", "İzmir tatili-005", "İzmir tatili-006.TAR.GZ"];
+  const rows = page.locator("#rename-rows tr");
+  await expect(rows.locator("td:first-child")).toHaveText(originals.map(([name]) => name));
+  await expect(rows.locator("td:last-child")).toHaveText(names);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 820 });
+    await expectControlLayout(page.locator(".rename-fields"), "label, input", 0);
+    await expectControlLayout(page.locator(".rename-fields"), "input", 12);
+    await expectControlLayout(page.locator("#rename-form .row"), "button");
+    expect(await rows.evaluateAll(all => all.every(row => {
+      const boxes = [...row.cells].map(cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return range.getBoundingClientRect();
+      });
+      return boxes[1].left - boxes[0].right >= 8 && boxes[1].right <= row.getBoundingClientRect().right + 1;
+    }))).toBe(true);
+  }
+  const [file] = await Promise.all([page.waitForEvent("download"), run.click()]);
+  const archive = await JSZip.loadAsync(await readFile(await file.path()), { checkCRC32: true });
+  expect(Object.keys(archive.files)).toEqual(names);
+  for (const [index, name] of names.entries()) expect(await archive.file(name).async("string")).toBe(originals[index][1]);
+  await expect(page.getByRole("status")).toHaveText("ZIP hazır.");
+  await page.getByRole("button", { name: "Listeyi temizle" }).click();
+  await expect(run).toBeDisabled();
+  await expect(rows).toHaveCount(0);
 });
