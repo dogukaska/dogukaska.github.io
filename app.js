@@ -155,7 +155,7 @@ accountPortrait.addEventListener("load", () => {
 
 function watchAccountPortrait() {
   if (profileWatcher || !hasStoredSession()) return;
-  profileWatcher = import("./hesap/profile.js?v=3")
+  profileWatcher = import("./hesap/profile.js?v=4")
     .then(({ watchProfile }) => watchProfile(paintAccountPortrait, () => {}))
     .then(watcher => { if (!watcher) profileWatcher = null; })
     .catch(() => { profileWatcher = null; });

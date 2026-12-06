@@ -45,8 +45,9 @@ async function decode(file) {
 }
 
 export async function watchProfile(changed, failed) {
-  if (!await available()) return null;
+  let firstCheck = available();
   const client = await connect();
+  if (!client) return null;
   let storage;
   let state = null;
   let sequence = 0;
@@ -59,6 +60,10 @@ export async function watchProfile(changed, failed) {
     if (!linked) return;
     const ticket = ++sequence;
     try {
+      const readiness = firstCheck ?? available();
+      firstCheck = null;
+      if (!await readiness) throw Error("Profil hizmeti şu anda kullanılamıyor.");
+      if (ticket !== sequence || linked !== storage) return;
       let head = await linked.head();
       if (ticket !== sequence || linked !== storage) return;
       if (head?.revision === state?.head?.revision && state?.ready) {
