@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
   <link rel="stylesheet" href="./app.css?v=10">
   <link rel="stylesheet" href="/hesap/controls.css?v=2">
-  <script src="./app.js?v=11" type="module"></script>
+  <script src="./app.js?v=12" type="module"></script>
 </head>
 <body>
   <div class="shell">
@@ -97,7 +97,7 @@
         <h2><span data-icon="tag"></span> Etiketler</h2>
         <div id="tag-list" class="tag-list"><p>Bir nota etiket eklediğinde burada görünür.</p></div>
       </section>
-      <p class="privacy"><span data-icon="lock"></span> Notların bu tarayıcıya özel.</p>
+      <p class="privacy"><span data-icon="lock"></span> <span data-storage-state>Notların bu tarayıcıda saklanır.</span></p>
     </aside>
   </div>
 
@@ -108,6 +108,7 @@
     </div>
     <strong id="drawer-name" data-name>Benim notlarım</strong>
     <span class="drawer-handle" data-handle>@ben</span>
+    <p class="privacy" data-storage-state>Notların bu tarayıcıda saklanır.</p>
     <nav class="drawer-nav" aria-label="Profil menüsü">
       <button class="nav-item" type="button" data-view="profile"><span data-icon="user"></span>Profil</button>
       <button class="nav-item" type="button" data-view="saved"><span data-icon="bookmark"></span>Yer imleri</button>
@@ -177,13 +178,18 @@
       <button id="backup-restore-file" class="button secondary" type="button" disabled>Dosyadaki notları aç</button>
       <p>Bir yedek açtığında önceki notlar bu cihazda kurtarma kopyası olarak saklanır.</p>
       <div id="backup-recovery"></div>
-      <section id="backup-cloud" hidden>
+      <section id="backup-cloud">
         <h3>Bulut kopyası</h3>
-        <a id="backup-login" href="/hesap/">Hesabıma giriş yap</a>
+        <div id="backup-login">
+          <p>Üyeliksiz kullanımda verilerin yalnızca bu tarayıcıda kalır. Hesabınla X Notes verilerini buluta yedekleyebilirsin.</p>
+          <a class="button secondary" href="/hesap/#uye-ol">Üye ol</a>
+          <a class="button secondary" href="/hesap/">Giriş yap</a>
+          <p id="backup-unavailable" hidden>Bulut yedekleme şu anda kullanılamıyor.</p>
+        </div>
         <div id="backup-account" hidden>
           <p id="backup-email"></p>
           <label><input type="checkbox" id="backup-active"> Bu cihazda otomatik eşitle</label>
-          <p>Çıkıştan sonra yerel notlar bu tarayıcıda kalır.</p>
+          <p>Tamamlanan bulut yedeklerini hesabından geri alabilirsin. Çıkıştan sonra yerel notlar bu tarayıcıda kalır.</p>
           <button id="backup-sync" class="button secondary" type="button">Şimdi eşitle</button>
           <button id="backup-restore-cloud" class="button secondary" type="button" hidden>Bulut kopyasını aç</button>
           <a href="/hesap/">Hesabımı yönet</a>

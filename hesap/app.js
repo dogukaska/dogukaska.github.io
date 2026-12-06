@@ -8,10 +8,45 @@ import { watchProfile } from "./profile.js?v=1";
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;
 const closeLoginPassword = passwordField($("login-password"), $("show-login-password"));
+const resetSignupPassword = passwordField($("signup-password"), $("show-signup-password"));
 const resetNewPassword = passwordField($("new-password"), $("show-new-password"));
 const expandMenu = accountMenu($("user-menu-button"), $("user-menu"));
 passwordStrength($("new-password"), $("password-meter"), $("password-level"), $("password-guide"));
+passwordStrength($("signup-password"), $("signup-meter"), $("signup-level"), $("signup-guide"));
 tooltips();
+
+let view = location.hash === "#uye-ol" ? "signup" : "login";
+let signedIn = false;
+let connected = false;
+let submitting = false;
+const submitButtons = [$("login-submit"), $("signup-submit")];
+
+function renderAuth() {
+  $("auth-modes").hidden = $("continue-locally").hidden = signedIn;
+  $("login").hidden = signedIn || view !== "login";
+  $("signup").hidden = signedIn || view !== "signup";
+  $("signed-in").hidden = !signedIn;
+  $("choose-login").setAttribute("aria-pressed", String(view === "login"));
+  $("choose-signup").setAttribute("aria-pressed", String(view === "signup"));
+  for (const button of submitButtons) button.disabled = !connected || submitting;
+}
+
+function chooseView(next) {
+  if (next === view || submitting) return;
+  view = next;
+  if (view === "signup") {
+    $("signup-email").value ||= $("email").value;
+    closeLoginPassword();
+  } else {
+    $("email").value ||= $("signup-email").value;
+    resetSignupPassword();
+  }
+  if (connected) status("");
+  renderAuth();
+}
+$("choose-signup").addEventListener("click", () => chooseView("signup"));
+$("choose-login").addEventListener("click", () => chooseView("login"));
+renderAuth();
 
 let passwordMode = false;
 function setPasswordMode(enabled) {
@@ -25,8 +60,8 @@ function setPasswordMode(enabled) {
 }
 
 function render(session) {
-  $("login").hidden = Boolean(session);
-  $("signed-in").hidden = !session;
+  signedIn = Boolean(session);
+  renderAuth();
   $("address").textContent = session?.user.email ?? "";
 }
 
@@ -43,16 +78,19 @@ theme.addEventListener("change", () => {
 
 async function start() {
   if (!await available()) {
-    status("Bulut hesabı henüz etkin değil.");
+    status("Üyelik ve giriş şu anda kullanılamıyor. X Notes’u bu tarayıcıda kullanabilirsin.");
     return;
   }
   const client = await connect();
+  connected = true;
+  status("");
   render(await currentSession());
   setupProfile().catch(() => status("Profil servisi açılamadı."));
   client.auth.onAuthStateChange((event, session) => {
     render(session);
     if (event === "SIGNED_IN") {
       closeLoginPassword();
+      resetSignupPassword();
       status("");
     }
     if (event === "SIGNED_OUT") {
@@ -62,23 +100,51 @@ async function start() {
     }
   });
 
-  $("password-mode").addEventListener("click", () => setPasswordMode(!passwordMode));
+  const redirectTo = new URL("./", location.href).href;
+  $("password-mode").addEventListener("click", () => { if (!submitting) setPasswordMode(!passwordMode); });
+  $("signup").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitting || !connected) return;
+    submitting = true;
+    renderAuth();
+    status("Üyelik oluşturuluyor…");
+    const backup = $("signup-backup").checked;
+    try {
+      const { data, error } = await client.auth.signUp({
+        email: $("signup-email").value.trim(),
+        password: $("signup-password").value,
+        options: { emailRedirectTo: redirectTo, data: { x_notes_backup: backup } },
+      });
+      if (error) {
+        status("Üyelik açılamadı. Adresini ve parola koşullarını kontrol et.");
+        return;
+      }
+      if (data.user?.id && (data.session || data.user.identities?.length)) {
+        try { localStorage.setItem("dc:xnotes:sync:" + data.user.id, String(backup)); } catch {}
+      }
+      resetSignupPassword();
+      status(data.session ? "Hesabın hazır. X Notes’u açabilirsin."
+        : "Üyeliğini tamamlamak için gelen kutundaki doğrulama bağlantısını bu tarayıcıda aç.");
+    } catch { status("Üyelik açılamadı. Biraz sonra tekrar dene."); }
+    finally { submitting = false; renderAuth(); }
+  });
   $("login").addEventListener("submit", async event => {
     event.preventDefault();
-    const button = $("login-submit");
+    if (submitting || !connected) return;
     const mode = passwordMode;
     const email = $("email").value.trim();
-    button.disabled = true;
+    submitting = true;
+    renderAuth();
     status(mode ? "Giriş yapılıyor…" : "Bağlantı gönderiliyor…");
     try {
       const { error } = mode
         ? await client.auth.signInWithPassword({ email, password: $("login-password").value })
-        : await client.auth.signInWithOtp({ email, options: { emailRedirectTo: new URL("./", location.href).href } });
-      status(error
-        ? mode ? "Giriş yapılamadı. E-posta adresini ve parolanı kontrol et." : "Bağlantı gönderilemedi. Adresini kontrol et veya biraz sonra tekrar dene."
-        : mode ? "" : "E-postandaki bağlantıyı bu tarayıcıda aç.");
+        : await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: false } });
+      status(mode
+        ? error ? "Giriş yapılamadı. E-posta adresini ve parolanı kontrol et." : ""
+        : "Adresine ait bir hesap varsa giriş bağlantısı gönderilir. Gelen kutunu bu tarayıcıda aç.");
     } catch { status(mode ? "Giriş yapılamadı." : "Bağlantı gönderilemedi."); }
-    finally { button.disabled = false; }
+    finally { submitting = false; renderAuth(); }
   });
 
   $("open-password").addEventListener("click", () => {
