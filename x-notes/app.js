@@ -65,6 +65,7 @@ let toastTimeout;
 let images = new Map();
 let editingProfile;
 let accountProfile;
+let profileSyncStatus;
 let accountEditor;
 let editingAccount;
 let autoHandle = false;
@@ -258,6 +259,7 @@ function renderIdentity() {
     if (item.hasAttribute("data-avatar")) fillAvatar(item, profile);
     else item.textContent = item.hasAttribute("data-name") ? profile.name : "@" + profile.handle;
   }
+  renderProfileSync();
   $("profile-bio").textContent = shown.bio;
   $("profile-bio").hidden = !shown.bio;
   $("profile-cover").replaceChildren(...(shown.banner ? [imageFor(shown.banner)] : []));
@@ -1261,10 +1263,35 @@ import("./backup.js?v=3").then(({ setupBackup }) => setupBackup({
 })).catch(() => {});
 
 
-import("/hesap/profile.js?v=1").then(async ({ watchProfile }) => {
+function renderProfileSync() {
+  $("profile-sync").hidden = route.view !== "profile" || !profileSyncStatus;
+  $("profile-sync-login").hidden = profileSyncStatus !== "signed-out";
+  $("profile-sync-retry").hidden = profileSyncStatus !== "failed";
+  $("profile-sync-status").textContent = profileSyncStatus === "signed-out"
+    ? "Hesabındaki profil fotoğrafını ve adını görmek için giriş yap."
+    : profileSyncStatus === "failed" ? "Hesap profili alınamadı." : "";
+}
+
+$("profile-sync-retry").addEventListener("click", async event => {
+  if (!accountEditor) { location.reload(); return; }
+  const button = event.currentTarget;
+  button.disabled = true;
+  await accountEditor.refresh();
+  button.disabled = false;
+});
+
+import("/hesap/profile.js?v=2").then(async ({ watchProfile }) => {
   accountEditor = await watchProfile(state => {
     const previous = accountProfile;
     accountProfile = state;
-    if (initialized && (previous?.profile || state?.profile)) render();
-  }, () => {});
-}).catch(() => {});
+    profileSyncStatus = state ? null : "signed-out";
+    if (initialized && previous?.profile !== state?.profile) render();
+    else renderProfileSync();
+  }, () => {
+    profileSyncStatus = "failed";
+    renderProfileSync();
+  });
+}).catch(() => {
+  profileSyncStatus = "failed";
+  renderProfileSync();
+});

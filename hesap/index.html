@@ -7,16 +7,48 @@
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
 <link rel="stylesheet" href="./controls.css?v=5">
+<link rel="stylesheet" href="./account.css?v=1">
 <script src="/theme.js?v=20261206hesap"></script>
-<script type="module" src="./app.js?v=5"></script>
+<script type="module" src="./app.js?v=6"></script>
 </head>
-<body>
+<body class="account-page">
 <main class="tool account-tool">
-  <header>
-    <a class="back" href="/">Uygulamalar</a>
-    <h1>Hesabım</h1>
+  <header class="account-topbar">
+    <a class="account-home" href="/">
+      <img src="/icons/dijital-caki.svg" width="30" height="30" alt="">
+      <span>Dijital Çakı</span>
+    </a>
+    <div class="account-toolbar">
+      <div id="page-actions" class="page-actions"></div>
+      <div id="account-portrait-menu" class="account-menu-anchor" hidden>
+        <button id="user-menu-button" type="button" aria-label="Hesap seçenekleri" aria-controls="user-menu" aria-expanded="false" data-tooltip="Hesap seçenekleri">
+          <span id="menu-avatar" class="account-avatar" aria-hidden="true">H</span>
+          <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <div id="user-menu" class="dc-user-menu" hidden>
+          <div class="account-menu-identity">
+            <strong id="menu-name">Hesabım</strong>
+            <p id="address"></p>
+          </div>
+          <label for="account-theme">Görünüm</label>
+          <select id="account-theme">
+            <option value="system">Cihaz ayarı</option>
+            <option value="light">Açık</option>
+            <option value="dark">Koyu</option>
+          </select>
+          <button id="open-password" type="button">Parola belirle</button>
+          <button id="sign-out" type="button">Çıkış yap</button>
+        </div>
+      </div>
+    </div>
   </header>
-  <section class="panel">
+  <section class="account-panel" aria-labelledby="account-title">
+    <header class="account-heading">
+      <div id="account-emblem" class="account-emblem" aria-hidden="true">
+        <svg class="account-icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+      </div>
+      <h1 id="account-title">Hesabım</h1>
+    </header>
     <div id="auth-modes" class="row auth-modes" role="group" aria-label="Hesap işlemi">
       <button id="choose-signup" type="button" aria-pressed="false">Üye ol</button>
       <button id="choose-login" type="button" aria-pressed="true">Giriş yap</button>
@@ -40,7 +72,7 @@
     </form>
     <form id="login" class="auth-form">
       <label for="email">E-posta adresi</label>
-      <input id="email" type="email" autocomplete="email" required>
+      <input id="email" type="email" autocomplete="username" required>
       <div>
         <label for="login-password">Parola</label>
         <div class="password-input">
@@ -52,35 +84,43 @@
     </form>
     <div id="signed-in" hidden>
       <div id="account-details">
-      <form id="account-profile" hidden>
-        <h2>Profilim</h2>
-        <img id="account-photo-preview" class="account-photo-preview" alt="Profil fotoğrafı" hidden>
-        <label for="account-name">Görünen ad</label>
-        <input id="account-name" type="text" maxlength="40" autocomplete="nickname" required>
-        <label for="account-photo">Profil fotoğrafı</label>
-        <input id="account-photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
-        <div class="row">
-          <button id="save-profile" class="primary" type="submit">Profili kaydet</button>
-          <button id="remove-photo" type="button" hidden>Fotoğrafı kaldır</button>
+        <div class="account-identity">
+          <span id="profile-avatar" class="account-avatar" aria-hidden="true">H</span>
+          <div class="account-identity-copy">
+            <h2 id="account-display-name">Profilim</h2>
+            <p id="account-email"></p>
+          </div>
+          <button id="edit-account-profile" class="account-outline" type="button" aria-expanded="false" aria-controls="account-profile" disabled>Profili düzenle</button>
         </div>
-        <p>X Notes profilin bu adı ve fotoğrafı kullanır.</p>
+        <form id="account-profile" class="auth-form account-editor" hidden>
+          <div class="account-photo-edit">
+            <img id="account-photo-preview" class="account-photo-preview" alt="Profil fotoğrafı" hidden>
+            <div class="account-photo-fields">
+              <label for="account-photo" class="button account-photo-label">Fotoğraf seç</label>
+              <input id="account-photo" class="account-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+              <button id="remove-photo" class="account-outline" type="button" hidden>Fotoğrafı kaldır</button>
+            </div>
+          </div>
+          <label for="account-name">Görünen ad</label>
+          <input id="account-name" type="text" maxlength="40" autocomplete="nickname" required>
+          <div class="row">
+            <button id="save-profile" class="primary" type="submit">Profili kaydet</button>
+            <button id="cancel-profile" class="account-outline" type="button">Vazgeç</button>
+          </div>
+        </form>
         <p id="profile-status" role="status"></p>
-      </form>
-      <p><a href="/x-notes/">X Notes’u aç</a></p>
-      <button id="user-menu-button" type="button" aria-controls="user-menu" aria-expanded="false">Hesap seçenekleri</button>
-      <div id="user-menu" class="dc-user-menu" hidden>
-        <p id="address"></p>
-        <a class="button" href="/x-notes/">X Notes</a>
-        <a class="button" href="/video/seslendir/">Metni Seslendir</a>
-        <label for="account-theme">Görünüm</label>
-        <select id="account-theme">
-          <option value="system">Cihaz ayarı</option>
-          <option value="light">Açık</option>
-          <option value="dark">Koyu</option>
-        </select>
-        <button id="open-password" type="button">Parola belirle</button>
-        <button id="sign-out" type="button">Çıkış yap</button>
-      </div>
+        <nav class="account-apps" aria-label="Hesaba bağlı uygulamalar">
+          <a href="/x-notes/#profile">
+            <span class="account-app-icon"><img src="/x-notes/icon.svg?v=4" width="22" height="22" alt=""></span>
+            <span><strong>X Notes</strong><small>Profilini ve notlarını aç</small></span>
+            <svg class="account-icon account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </a>
+          <a href="/video/seslendir/">
+            <span class="account-app-icon"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></span>
+            <span><strong>Metni Seslendir</strong><small>Kayıtlı ses örneğini kullan</small></span>
+            <svg class="account-icon account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </a>
+        </nav>
       </div>
       <form id="set-password" class="auth-form" hidden>
         <h2>Yeni parola</h2>
@@ -103,7 +143,7 @@
     <p id="status" role="status">Hesap bağlantısı kontrol ediliyor…</p>
     <div id="local-storage-note" class="auth-storage">
       <a id="continue-locally" href="/x-notes/">X Notes’u üyeliksiz kullan</a>
-      <p>Üyeliksiz kullanımda X Notes verileri bu tarayıcıda saklanır. Hesabına yedeklenen notları başka bir cihazda da açabilirsin.</p>
+      <p>Üyeliksiz kullanımda X Notes verileri bu tarayıcıda saklanır. Bulut yedeğini hesabınla başka bir cihazda da açabilirsin.</p>
     </div>
   </section>
 </main>

@@ -10,9 +10,9 @@
   <link rel="icon" href="./icon.svg?v=4" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest?v=5">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
-  <link rel="stylesheet" href="./app.css?v=11">
+  <link rel="stylesheet" href="./app.css?v=12">
   <link rel="stylesheet" href="/hesap/controls.css?v=2">
-  <script src="./app.js?v=12" type="module"></script>
+  <script src="./app.js?v=13" type="module"></script>
 </head>
 <body>
   <div class="shell">
@@ -63,6 +63,11 @@
         <div class="profile-content">
           <span class="avatar profile-avatar" data-avatar>BN</span>
           <h2 data-name>Benim notlarım</h2><p class="profile-handle" data-handle>@ben</p><p id="profile-bio" hidden></p>
+          <div id="profile-sync" class="profile-sync" hidden>
+            <p id="profile-sync-status" role="status"></p>
+            <a id="profile-sync-login" href="/hesap/" hidden>Hesabıma giriş yap</a>
+            <button id="profile-sync-retry" type="button" class="button secondary" hidden>Yeniden dene</button>
+          </div>
           <p class="profile-created" id="profile-created" hidden><span data-icon="calendar"></span><time id="profile-created-date"></time></p>
           <div class="profile-links" id="profile-links"><button type="button" id="following"></button><button type="button" id="followers"></button></div>
           <div class="profile-actions">
