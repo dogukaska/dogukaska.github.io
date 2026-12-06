@@ -1,6 +1,6 @@
 begin;
 
-create table public.dc_backup_heads (
+create table if not exists public.dc_backup_heads (
   user_id uuid not null references auth.users(id) on delete cascade,
   slot text not null check (slot in ('notes', 'voice')),
   revision uuid not null,
@@ -12,28 +12,45 @@ create table public.dc_backup_heads (
 alter table public.dc_backup_heads enable row level security;
 revoke all on public.dc_backup_heads from public, anon, authenticated;
 grant select on public.dc_backup_heads to authenticated;
+drop policy if exists dc_read_own_head on public.dc_backup_heads;
 create policy dc_read_own_head on public.dc_backup_heads for select to authenticated
   using (user_id = (select auth.uid()));
 
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('dc-private-backups', 'dc-private-backups', false, 8388608);
+values ('dc-private-backups', 'dc-private-backups', false, 8388608)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
+
+drop policy if exists dc_read_own_backup_parts on storage.objects;
+drop policy if exists dc_stage_own_backup_parts on storage.objects;
+drop policy if exists dc_discard_unused_backup_parts on storage.objects;
+drop policy if exists dc_isolate_backup_parts on storage.objects;
+drop policy if exists dc_immutable_backup_parts on storage.objects;
+drop policy if exists dc_preserve_current_backup_parts on storage.objects;
 
 create policy dc_read_own_backup_parts on storage.objects for select to authenticated
-  using (bucket_id = 'dc-private-backups' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  using (bucket_id = 'dc-private-backups');
 create policy dc_stage_own_backup_parts on storage.objects for insert to authenticated
-  with check (bucket_id = 'dc-private-backups' and name ~ (
+  with check (bucket_id = 'dc-private-backups');
+create policy dc_discard_unused_backup_parts on storage.objects for delete to authenticated
+  using (bucket_id = 'dc-private-backups');
+
+-- Restrictive policies keep existing permissive policies from opening this bucket.
+create policy dc_isolate_backup_parts on storage.objects as restrictive for all
+  using (bucket_id <> 'dc-private-backups' or (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id <> 'dc-private-backups' or name ~ (
     '^' || (select auth.uid())::text || '/(notes|voice)/[0-9a-f-]{36}/[0-9]{3}$'
   ));
-create policy dc_discard_unused_backup_parts on storage.objects for delete to authenticated
+create policy dc_immutable_backup_parts on storage.objects as restrictive for update
+  using (bucket_id <> 'dc-private-backups') with check (bucket_id <> 'dc-private-backups');
+create policy dc_preserve_current_backup_parts on storage.objects as restrictive for delete to authenticated
   using (
-    bucket_id = 'dc-private-backups' and (storage.foldername(name))[1] = (select auth.uid())::text
-    and not exists (
+    bucket_id <> 'dc-private-backups' or not exists (
       select 1 from public.dc_backup_heads h where h.user_id = (select auth.uid())
         and h.slot = (storage.foldername(name))[2] and h.revision::text = (storage.foldername(name))[3]
     )
   );
 
-create function public.dc_commit_backup(
+create or replace function public.dc_commit_backup(
   target_slot text, expected_revision uuid, next_revision uuid, next_parts integer
 ) returns boolean language plpgsql security definer set search_path = '' as $$
 declare
@@ -73,5 +90,10 @@ end
 $$;
 revoke all on function public.dc_commit_backup(text, uuid, uuid, integer) from public, anon;
 grant execute on function public.dc_commit_backup(text, uuid, uuid, integer) to authenticated;
+
+create or replace function public.dc_backup_ready() returns boolean
+language sql stable set search_path = '' as $$ select true $$;
+revoke all on function public.dc_backup_ready() from public;
+grant execute on function public.dc_backup_ready() to anon, authenticated;
 
 commit;

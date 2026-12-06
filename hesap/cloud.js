@@ -13,7 +13,11 @@ export function available() {
   }).then(async response => {
     // The installed table must explicitly deny anonymous access.
     const error = await response.json();
-    return error.code === "42501" && /dc_backup_heads/.test(error.message || "");
+    if (error.code !== "42501" || !/dc_backup_heads/.test(error.message || "")) return false;
+    const ready = await fetch(projectUrl + "/rest/v1/rpc/dc_backup_ready", {
+      headers: { apikey: publishableKey }, cache: "no-store",
+    });
+    return ready.ok && await ready.json() === true;
   }).catch(() => false);
   return readiness;
 }

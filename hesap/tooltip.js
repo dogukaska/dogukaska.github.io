@@ -42,12 +42,19 @@ export function tooltips() {
     timer = setTimeout(() => {
       if (target !== next || !next.isConnected) return;
       revealed = true;
+      (next.closest("dialog[open]") ?? document.body).append(bubble);
       bubble.textContent = next.dataset.tooltip;
       bubble.dataset.instant = String(instant);
       bubble.hidden = false;
       next.setAttribute("aria-describedby", [next.getAttribute("aria-describedby"), bubble.id].filter(Boolean).join(" "));
       position();
-      observer = new MutationObserver(() => { bubble.textContent = next.dataset.tooltip; position(); });
+      observer = new MutationObserver(() => {
+        bubble.textContent = next.dataset.tooltip;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          bubble.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 130, easing: "ease-out" });
+        }
+        position();
+      });
       observer.observe(next, { attributes: true, attributeFilter: ["data-tooltip"] });
     }, instant ? 0 : 250);
   }
