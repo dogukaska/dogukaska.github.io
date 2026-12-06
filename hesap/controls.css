@@ -33,7 +33,6 @@
 .dc-user-menu :is(button, a):is(:hover, :focus-visible) { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .dc-tooltip { animation: none !important; } }
 .dc-user-menu[hidden] { display: none; }
-.catalog-footer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 #set-password { margin-block-start: 12px; }
 #login-password-panel { margin-block: 8px; }
 @media (max-width: 370px) {

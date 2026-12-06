@@ -49,6 +49,11 @@ h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); font-weight: 650; line-height
 .catalog-page h1 { font-size: clamp(1.4rem, 4.8vw, 2.1rem); }
 .catalog-page .brand-icon { background: var(--solid); color: var(--solid-ink); }
 body.catalog-page .page-actions { position: static; margin-inline-start: auto; flex-shrink: 0; }
+.catalog-page .account-link {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--ink); background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--shadow);
+}
+.catalog-page .account-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .catalog-search {
   display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding-inline: 11px 4px;
   background: var(--glass); border: 1px solid var(--line); border-radius: 9px; color: var(--mute);

@@ -2,7 +2,7 @@ import { CATEGORIES } from "./apps.js?v=20261206tools";
 import { icon } from "./icons.js?v=20261204tools2";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261206tools";
 
-import { tooltips } from "./hesap/tooltip.js?v=1";
+import { tooltips } from "./hesap/tooltip.js?v=2";
 
 tooltips();
 
