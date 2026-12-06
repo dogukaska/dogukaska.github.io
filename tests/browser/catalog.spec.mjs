@@ -137,7 +137,7 @@ test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", asyn
   await page.locator("#account-photo").setInputFiles({
     name: "profil.png",
     mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==", "base64"),
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGM0KF7LAANMDEgANwcAQicBWIH2ijEAAAAASUVORK5CYII=", "base64"),
   });
   await page.getByRole("button", { name: "Profili kaydet" }).click();
   await expect(page.locator("#profile-status")).toHaveText("Profil hesabına kaydedildi.");
@@ -145,7 +145,7 @@ test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", asyn
   await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka");
   const portrait = notes.locator("#profile .avatar img");
   await expect(portrait).toBeVisible();
-  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBe(1);
+  await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBe(4);
   await notes.reload();
   await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka");
 });
