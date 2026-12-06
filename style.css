@@ -3,7 +3,7 @@
 /* Tasarım: siyah-beyaz, sade, cam görünüm. Tüm uygulamalar aynı değişkenleri kullanır. */
 :root {
   color-scheme: light;
-  --bg: #efede8; --ink: #2e3033; --mute: #62615c; --line: rgba(0,0,0,.12);
+  --bg: var(--dc-canvas-base); --ink: #2e3033; --mute: #62615c; --line: rgba(0,0,0,.12);
   --glass: rgba(250,249,246,.55); --glass-edge: rgba(250,249,246,.85); --shadow: 0 8px 28px rgba(0,0,0,.07);
   --solid: #2e3033; --solid-ink: #faf9f6;
   --halo-a: #faf9f6; --halo-b: #dcd9d3;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #1f2022; --ink: #ecebe7; --mute: #9b9993; --line: rgba(255,255,255,.1);
+    --ink: #ecebe7; --mute: #9b9993; --line: rgba(255,255,255,.1);
     --glass: rgba(255,255,255,.06); --glass-edge: rgba(255,255,255,.14); --shadow: 0 8px 28px rgba(0,0,0,.5);
     --solid: #ecebe7; --solid-ink: #2a2c2f;
     --halo-a: #36383b; --halo-b: #1f2022;
@@ -19,7 +19,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1f2022; --ink: #ecebe7; --mute: #9b9993; --line: rgba(255,255,255,.1);
+  --ink: #ecebe7; --mute: #9b9993; --line: rgba(255,255,255,.1);
     --glass: rgba(255,255,255,.06); --glass-edge: rgba(255,255,255,.14); --shadow: 0 8px 28px rgba(0,0,0,.5);
     --solid: #ecebe7; --solid-ink: #2a2c2f;
     --halo-a: #36383b; --halo-b: #1f2022;
@@ -60,7 +60,7 @@ body.catalog-page .page-actions { position: static; margin-inline-start: auto; f
 .catalog-search input { width: 100%; min-width: 0; min-height: 44px; padding: 4px; color: var(--ink); background: transparent; border: 0; font: inherit; }
 .catalog-search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .catalog-search input:focus { outline: 0; }
-.pinned-tools { margin-bottom: 16px; padding: 9px 10px 4px; border-radius: 10px; background: var(--bg); }
+.pinned-tools { margin-bottom: 16px; padding: 9px 10px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--glass); }
 .pinned-tools h2 { margin: 0 4px 3px; font-weight: 650; font-size: .875rem; }
 .category-picker { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 .category-tile {
@@ -111,6 +111,7 @@ body.catalog-page .page-actions { position: static; margin-inline-start: auto; f
 .catalog-page .icon svg { width: 17px; height: 17px; }
 .catalog-page .label { font-size: .9rem; line-height: 1.2; }
 .catalog-page .description { font-size: .77rem; line-height: 1.3; }
+.catalog-page .pinned-tools li { gap: 4px; }
 .pinned-tools .description { display: none; }
 .tool-pin {
   display: grid; place-items: center; width: 44px; min-height: 44px; flex: none; padding: 0;

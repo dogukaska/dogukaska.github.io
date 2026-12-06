@@ -551,3 +551,40 @@ test("PDF birleştirme ve kare kod sorguları ilgili araçları açar", async ({
   await results.first().click();
   await expect(page.getByRole("heading", { name: "PDF Birleştir" })).toBeVisible();
 });
+
+test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async ({ page }) => {
+  await page.goto("/");
+  const pinned = page.getByRole("region", { name: "Sabitlenenler" });
+  for (const theme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.evaluate(() => delete document.documentElement.dataset.theme);
+    const searchSurface = await page.getByRole("search").evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(pinned).toHaveCSS("background-color", searchSurface);
+    expect(searchSurface).toMatch(/^rgba\(/);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 820 });
+      for (const row of await pinned.locator("li").all()) {
+        await expectControlLayout(row, "a, button");
+      }
+    }
+  }
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "export async function available() { return false; } export const connect = null, currentSession = null, backups = null; export class BackupConflict extends Error {}",
+  }));
+  await page.goto("/hesap/");
+  const modes = page.getByRole("group", { name: "Hesap işlemi" });
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 820 });
+      await expectControlLayout(modes, "button");
+    }
+  }
+  await page.goto("/dosya/toplu-adlandir/");
+  const prefix = page.getByLabel("Dosya adı öneki");
+  for (const [theme, canvas] of [["light", "rgb(239, 241, 246)"], ["dark", "rgb(16, 22, 32)"]]) {
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    await expect(prefix).toHaveCSS("background-color", canvas);
+  }
+});
