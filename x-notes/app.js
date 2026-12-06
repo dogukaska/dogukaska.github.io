@@ -1,4 +1,6 @@
-import { readAll, readDrafts, write } from "./store.js?v=3";
+import { readAll, readDrafts, write } from "./store.js?v=4";
+
+import("/hesap/tooltip.js?v=2").then(({ tooltips }) => tooltips()).catch(() => {});
 
 const $ = (id) => document.getElementById(id);
 const icons = {
@@ -50,6 +52,7 @@ const routeTitles = {
 let notes = new Map();
 let profiles = new Map([[selfId, defaultProfile]]);
 let children = new Map();
+const collapsedThreads = new Set();
 let categories = [];
 let route = { view: "notes", id: "" };
 let query = "";
@@ -61,6 +64,9 @@ let undoAction;
 let toastTimeout;
 let images = new Map();
 let editingProfile;
+let accountProfile;
+let accountEditor;
+let editingAccount;
 let autoHandle = false;
 let editingNote = null;
 let replyParent = null;
@@ -93,7 +99,7 @@ function iconButton(label, symbol, action, pressed) {
   const item = button(undefined, "icon-button", action);
   item.innerHTML = icon(symbol);
   item.setAttribute("aria-label", label);
-  item.title = label;
+  item.dataset.tooltip = label;
   if (pressed !== undefined) item.setAttribute("aria-pressed", String(pressed));
   return item;
 }
@@ -103,7 +109,8 @@ function normalize(value) {
 }
 
 function profileFor(id) {
-  return profiles.get(id) ?? defaultProfile;
+  const local = profiles.get(id) ?? defaultProfile;
+  return id === selfId && accountProfile?.profile ? { ...local, ...accountProfile.profile } : local;
 }
 
 function imageFor(blob, alt = "") {
@@ -423,11 +430,35 @@ function threadCard(root) {
   group.append(noteCard(root));
   const replies = descendants(root).filter(hasVisibleNotes);
   if (replies.length) {
+    const disclosure = node("details", "thread-disclosure");
+    disclosure.open = !collapsedThreads.has(root.id) || (route.view === "thread" && replies.some(reply => reply.id === route.id));
+    const summary = node("summary", "thread-toggle", replies.length + " yanıt");
+    summary.addEventListener("click", event => { if (disclosure.contains(noteEditor)) event.preventDefault(); });
+    disclosure.addEventListener("toggle", () => {
+      if (!disclosure.isConnected) return;
+      if (disclosure.open) collapsedThreads.delete(root.id);
+      else collapsedThreads.add(root.id);
+    });
     const container = node("div", "thread-replies");
     for (const reply of replies) container.append(noteCard(reply));
-    group.append(container);
+    disclosure.append(summary, container);
+    group.append(disclosure);
   }
   return group;
+}
+
+function noteText(content) {
+  const paragraph = node("p", "note-text");
+  let start = 0;
+  for (const match of content.matchAll(/(^|[^\p{L}\p{N}_@])(@([\p{L}\p{N}_]+))/gu)) {
+    const profile = [...profiles.values()].find(item => normalize(item.handle) === normalize(match[3]));
+    if (!profile) continue;
+    const index = match.index + match[1].length;
+    paragraph.append(content.slice(start, index), button(match[2], "identity-link note-mention", () => openProfile(profile.id)));
+    start = index + match[2].length;
+  }
+  paragraph.append(content.slice(start));
+  return paragraph;
 }
 
 function noteCard(note) {
@@ -460,7 +491,7 @@ function noteCard(note) {
     context.append(button(parentName + " adlı profile yanıt", "identity-link", () => openThread(parent)));
     body.append(context);
   }
-  if (note.content) body.append(node("p", "note-text", note.content));
+  if (note.content) body.append(noteText(note.content));
   if (note.images.length) {
     const attachmentList = node("div", "attachments");
     for (const image of note.images) {
@@ -773,6 +804,8 @@ function mountReplyEditor() {
   const article = $("note-" + replyParent.id);
   const trigger = article?.querySelector(".reply-action");
   if (!trigger) return false;
+  const disclosure = article.closest(".thread-disclosure");
+  if (disclosure) disclosure.open = true;
   article.querySelector(".note-body").append(noteEditor);
   trigger.setAttribute("aria-expanded", "true");
   return true;
@@ -954,6 +987,8 @@ function suggestHandle(value) {
 
 function openProfileEditor(profile) {
   editingProfile = profile;
+  editingAccount = profile?.id === selfId && accountProfile?.ready ? accountProfile : null;
+  $("linked-profile").hidden = !editingAccount;
   autoHandle = !profile;
   photo = profile?.photo ?? null;
   banner = profile?.banner ?? null;
@@ -1002,16 +1037,25 @@ async function saveProfile(event) {
     return;
   }
   const original = editingProfile;
+  const originalAccount = editingAccount;
+  if (originalAccount && originalAccount.userId !== accountProfile?.userId) {
+    fail(new Error("Hesap değişti. Profili yeniden aç."), "profile-error");
+    return;
+  }
+  const local = profiles.get(selfId) ?? defaultProfile;
   const profile = {
     id: original?.id ?? crypto.randomUUID(),
-    name, handle, photo, banner, bio: $("profile-description").value.trim(),
+    name: originalAccount ? local.name : name,
+    photo: originalAccount ? local.photo : photo,
+    handle, banner, bio: $("profile-description").value.trim(),
   };
   const form = $("profile-form");
   if (form.inert) return;
   form.inert = true;
   let failure;
   try {
-    await persist("profiles", (store, transaction) => {
+    const localChanged = !originalAccount || handle !== local.handle || banner !== local.banner || profile.bio !== local.bio;
+    if (localChanged) await persist("profiles", (store, transaction) => {
       const request = store.getAll();
       request.onsuccess = () => {
         const existing = request.result;
@@ -1031,6 +1075,10 @@ async function saveProfile(event) {
         store.put(profile);
       };
     });
+    if (localChanged) editingProfile = profile;
+    if (originalAccount && (name !== original.name || photo !== original.photo)) {
+      await accountEditor.save({ name, photo }, originalAccount);
+    }
     $("profile-dialog").close();
     openProfile(profile.id);
     toast(original ? "Profil kaydedildi." : "Kategori eklendi.");
@@ -1201,3 +1249,22 @@ refresh(() => {
   $("feed").replaceChildren(node("p", "form-error", "Tarayıcı depolaması açılamadı. Bu tarayıcıda site depolamasına izin verip sayfayı yenile."));
   fail(error);
 }).finally(() => $("feed").setAttribute("aria-busy", "false"));
+
+
+import("./backup.js?v=2").then(({ setupBackup }) => setupBackup({
+  canRestore: () => initialized && !savingEditor && !savingQuick && !activeDraftId && !editingNote
+    && !$("profile-dialog").open && !$("note-dialog").open && !quickUploads.length && !$("quick-text").value.trim(),
+  restored: async () => {
+    channel?.postMessage("changed");
+    await refresh();
+  },
+})).catch(() => {});
+
+
+import("/hesap/profile.js?v=1").then(async ({ watchProfile }) => {
+  accountEditor = await watchProfile(state => {
+    const previous = accountProfile;
+    accountProfile = state;
+    if (initialized && (previous?.profile || state?.profile)) render();
+  }, () => {});
+}).catch(() => {});
