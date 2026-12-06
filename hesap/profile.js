@@ -1,4 +1,6 @@
-import { available, backups, BackupConflict, connect, currentSession } from "./cloud.js?v=2";
+import { available, backups, BackupConflict, connect, currentSession } from "./cloud.js?v=3";
+
+import { readProfileCache, writeProfileCache } from "./profile-cache.js?v=1";
 
 const signal = "dc:profile-change";
 const imageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
@@ -49,6 +51,7 @@ export async function watchProfile(changed, failed) {
   let state = null;
   let sequence = 0;
   let hadError = false;
+  let activeRefresh;
   const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(signal) : null;
 
   async function refresh() {
@@ -65,7 +68,8 @@ export async function watchProfile(changed, failed) {
       let profile = null;
       if (head) {
         try {
-          profile = await decode(await linked.read(head));
+          profile = head.revision === state.head?.revision && state.profile
+            ? state.profile : await decode(await linked.read(head));
         } catch (error) {
           // Another device can replace the head and remove its previous file between these reads.
           const latest = await linked.head();
@@ -77,6 +81,7 @@ export async function watchProfile(changed, failed) {
       if (ticket !== sequence || linked !== storage) return;
       hadError = false;
       state = { ...state, ready: true, head, profile };
+      void writeProfileCache(state.userId, state);
       changed(state);
     } catch (error) {
       if (ticket !== sequence || linked !== storage) return;
@@ -85,17 +90,32 @@ export async function watchProfile(changed, failed) {
     }
   }
 
-  function update() { void refresh(); }
+  function update() {
+    if (!storage || activeRefresh) return;
+    const request = activeRefresh = refresh();
+    void request.finally(() => { if (activeRefresh === request) activeRefresh = null; });
+  }
 
   function sessionChanged(session) {
     const userId = session?.user.id ?? null;
     if (userId === (state?.userId ?? null)) return;
+    if (state) void writeProfileCache(state.userId);
     sequence += 1;
+    activeRefresh = null;
     hadError = false;
     storage = userId ? backups(client, userId, "profile") : null;
     state = userId ? { userId, ready: false, head: null, profile: null } : null;
     changed(state);
-    if (storage) setTimeout(update, 0);
+    if (storage) {
+      const linked = storage;
+      void readProfileCache(userId).then(cached => {
+        if (!cached?.profile || storage !== linked || state.ready) return;
+        state = { ...state, head: cached.head, profile: cached.profile };
+        changed(state);
+      });
+      // Supabase auth callbacks must return before starting a remote request.
+      setTimeout(update, 0);
+    }
   }
 
   async function save({ name, photo }, expected) {
@@ -118,21 +138,27 @@ export async function watchProfile(changed, failed) {
     if (linked !== storage) return;
     sequence += 1;
     state = { ...state, head, profile, ready: true };
+    void writeProfileCache(state.userId, state);
     changed(state);
     try { localStorage.setItem(signal, head.revision); } catch {}
     channel?.postMessage(head.revision);
   }
 
-  client.auth.onAuthStateChange((_, session) => sessionChanged(session));
+  let authReceived = false;
+  client.auth.onAuthStateChange((_, session) => {
+    authReceived = true;
+    sessionChanged(session);
+  });
   const session = await currentSession();
-  sessionChanged(session);
-  if (!session && !state) changed(null);
-  channel?.addEventListener("message", update);
+  if (!authReceived) sessionChanged(session);
+  if (!state) changed(null);
+  const refreshChangedProfile = () => { void refresh(); };
+  channel?.addEventListener("message", refreshChangedProfile);
   window.addEventListener("focus", update);
   window.addEventListener("pageshow", update);
   window.addEventListener("online", update);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
   setInterval(() => { if (!document.hidden) update(); }, 60000);
-  window.addEventListener("storage", event => { if (event.key === signal) update(); });
+  if (!channel) window.addEventListener("storage", event => { if (event.key === signal) refreshChangedProfile(); });
   return { save, refresh };
 }

@@ -9,16 +9,13 @@ let readiness;
 
 export function available() {
   if (!configured) return Promise.resolve(false);
-  readiness ??= fetch(projectUrl + "/rest/v1/dc_backup_heads?select=revision&limit=0", {
-    headers: { apikey: publishableKey }, cache: "no-store",
-  }).then(async response => {
+  const options = { headers: { apikey: publishableKey }, cache: "no-store" };
+  readiness ??= Promise.all([
+    fetch(projectUrl + "/rest/v1/dc_backup_heads?select=revision&limit=0", options).then(response => response.json()),
+    fetch(projectUrl + "/rest/v1/rpc/dc_backup_ready", options).then(async response => response.ok && await response.json() === true),
+  ]).then(([error, ready]) => {
     // The installed table must explicitly deny anonymous access.
-    const error = await response.json();
-    if (error.code !== "42501" || !/dc_backup_heads/.test(error.message || "")) return false;
-    const ready = await fetch(projectUrl + "/rest/v1/rpc/dc_backup_ready", {
-      headers: { apikey: publishableKey }, cache: "no-store",
-    });
-    return ready.ok && await ready.json() === true;
+    return ready && error.code === "42501" && /dc_backup_heads/.test(error.message || "");
   }).catch(() => false);
   return readiness;
 }

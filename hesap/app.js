@@ -1,10 +1,10 @@
 import { projectUrl, publishableKey } from "./config.js?v=1";
-import { available, connect, currentSession } from "./cloud.js?v=2";
+import { available, connect, currentSession } from "./cloud.js?v=3";
 import { accountMenu } from "./menu.js?v=1";
 import { passwordField, passwordStrength } from "./password.js?v=2";
 import { tooltips } from "./tooltip.js?v=2";
 
-import { watchProfile } from "./profile.js?v=2";
+import { watchProfile } from "./profile.js?v=3";
 
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;

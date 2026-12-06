@@ -131,13 +131,17 @@ setupCatalogSearch({ catalog, picker, grid });
 const accountPortrait = document.getElementById("catalog-account-photo");
 const accountSymbol = document.querySelector("#catalog-account svg");
 let portraitUrl;
+let portraitPhoto = null;
 let profileWatcher;
 
 function paintAccountPortrait(state) {
+  const photo = state?.profile?.photo ?? null;
+  if (photo === portraitPhoto) return;
+  portraitPhoto = photo;
   if (portraitUrl) URL.revokeObjectURL(portraitUrl);
   accountPortrait.hidden = true;
   accountSymbol.removeAttribute("hidden");
-  portraitUrl = state?.profile?.photo ? URL.createObjectURL(state.profile.photo) : null;
+  portraitUrl = photo ? URL.createObjectURL(photo) : null;
   if (portraitUrl) accountPortrait.src = portraitUrl;
   else accountPortrait.removeAttribute("src");
 }
@@ -151,7 +155,7 @@ accountPortrait.addEventListener("load", () => {
 
 function watchAccountPortrait() {
   if (profileWatcher || !hasStoredSession()) return;
-  profileWatcher = import("./hesap/profile.js?v=2")
+  profileWatcher = import("./hesap/profile.js?v=3")
     .then(({ watchProfile }) => watchProfile(paintAccountPortrait, () => {}))
     .then(watcher => { if (!watcher) profileWatcher = null; })
     .catch(() => { profileWatcher = null; });

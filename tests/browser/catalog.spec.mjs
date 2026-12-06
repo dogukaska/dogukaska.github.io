@@ -588,3 +588,61 @@ test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async (
     await expect(prefix).toHaveCSS("background-color", canvas);
   }
 });
+
+test("profil uzak denetimi beklerken aynı hesaptan açılır ve fotoğraf tekrar inmez", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => true;
+      let userId = "profile-cache-test";
+      const listeners = new Set();
+      const session = () => ({ user: { id: userId, email: "profil@example.test" } });
+      export const currentSession = async () => session();
+      export const connect = async () => ({ auth: { onAuthStateChange(listener) { listeners.add(listener); } } });
+      window.switchProfileAccount = () => {
+        userId = "different-account";
+        for (const listener of listeners) listener("SIGNED_IN", session());
+      };
+      const png = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGM0KF7LAANMDEgANwcAQicBWIH2ijEAAAAASUVORK5CYII=";
+      window.profileDownloads = 0;
+      export const backups = (_, id) => ({
+        async head() {
+          if (sessionStorage.getItem("delay-profile") && id === "profile-cache-test") {
+            await new Promise(resolve => { window.finishProfileHead = resolve; });
+          }
+          return id === "profile-cache-test" ? { revision: "first", parts: 1 } : null;
+        },
+        async read() {
+          window.profileDownloads++;
+          return new Blob(['"Hızlı Profil"\\n', Uint8Array.from(atob(png), c => c.charCodeAt(0))]);
+        }
+      });
+    `,
+  }));
+  await page.goto("/hesap/");
+  await expect(page.locator("#account-display-name")).toHaveText("Hızlı Profil");
+  await expect(page.locator("#profile-avatar img")).toBeVisible();
+  expect(await page.evaluate(() => window.profileDownloads)).toBe(1);
+  await expect.poll(() => page.evaluate(async () => {
+    const { readProfileCache } = await import("/hesap/profile-cache.js?v=1");
+    return (await readProfileCache("profile-cache-test"))?.head.revision;
+  })).toBe("first");
+
+  await page.evaluate(() => sessionStorage.setItem("delay-profile", "true"));
+  await page.reload();
+  await page.waitForFunction(() => typeof window.finishProfileHead === "function");
+  await expect(page.locator("#account-display-name")).toHaveText("Hızlı Profil");
+  const edit = page.getByRole("button", { name: "Profili düzenle" });
+  await expect(edit).toBeDisabled();
+  await page.evaluate(() => window.finishProfileHead());
+  await expect(edit).toBeEnabled();
+  expect(await page.evaluate(() => window.profileDownloads)).toBe(0);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 820 });
+    await expectControlLayout(page.locator(".account-topbar"), ".account-home, .account-toolbar button");
+  }
+  await page.evaluate(() => window.switchProfileAccount());
+  await expect(page.locator("#account-display-name")).toHaveText("Profilim");
+  await expect(page.locator("#profile-avatar img")).toHaveCount(0);
+});

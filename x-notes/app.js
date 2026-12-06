@@ -1253,7 +1253,7 @@ refresh(() => {
 }).finally(() => $("feed").setAttribute("aria-busy", "false"));
 
 
-import("./backup.js?v=3").then(({ setupBackup }) => setupBackup({
+import("./backup.js?v=4").then(({ setupBackup }) => setupBackup({
   canRestore: () => initialized && !savingEditor && !savingQuick && !activeDraftId && !editingNote
     && !$("profile-dialog").open && !$("note-dialog").open && !quickUploads.length && !$("quick-text").value.trim(),
   restored: async () => {
@@ -1280,7 +1280,7 @@ $("profile-sync-retry").addEventListener("click", async event => {
   button.disabled = false;
 });
 
-import("/hesap/profile.js?v=2").then(async ({ watchProfile }) => {
+import("/hesap/profile.js?v=3").then(async ({ watchProfile }) => {
   accountEditor = await watchProfile(state => {
     const previous = accountProfile;
     accountProfile = state;
