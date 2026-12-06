@@ -102,6 +102,19 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   ]);
 });
 
+test("X Notes hesap sunucusuna tarayıcı güvenlik kuralı içinden bağlanır", async ({ page }) => {
+  const project = "https://fipnkknquezczlohssms.supabase.co";
+  const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  await page.route(project + "/rest/v1/dc_backup_heads?*", route => route.fulfill({
+    status: 401, headers, json: { code: "42501", message: "permission denied for table dc_backup_heads" },
+  }));
+  await page.route(project + "/rest/v1/rpc/dc_backup_ready", route => route.fulfill({
+    headers, json: true,
+  }));
+  await page.goto("/x-notes/#profile");
+  await expect(page.locator("#profile-sync-login")).toBeVisible();
+});
+
 test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", async ({ context, page }) => {
   await context.route("**/hesap/cloud.js?*", route => route.fulfill({
     contentType: "text/javascript",
