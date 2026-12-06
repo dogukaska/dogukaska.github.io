@@ -1,6 +1,6 @@
 import { available, connect, currentSession } from "./cloud.js?v=2";
 import { accountMenu } from "./menu.js?v=1";
-import { passwordField, passwordStrength } from "./password.js?v=1";
+import { passwordField, passwordStrength } from "./password.js?v=2";
 import { tooltips } from "./tooltip.js?v=2";
 
 import { watchProfile } from "./profile.js?v=1";
@@ -17,15 +17,19 @@ tooltips();
 
 let view = location.hash === "#uye-ol" ? "signup" : "login";
 let signedIn = false;
+let recovering = false;
 let connected = false;
 let submitting = false;
-const submitButtons = [$("login-submit"), $("signup-submit")];
+const recoveryKey = "dc:password-recovery";
+const submitButtons = [$("login-submit"), $("signup-submit"), $("forgot-submit")];
 
 function renderAuth() {
-  $("auth-modes").hidden = $("continue-locally").hidden = signedIn;
-  $("login").hidden = signedIn || view !== "login";
-  $("signup").hidden = signedIn || view !== "signup";
+  $("auth-modes").hidden = signedIn || view === "forgot";
+  $("local-storage-note").hidden = signedIn;
+  for (const form of ["login", "signup", "forgot"]) $(form).hidden = signedIn || view !== form;
   $("signed-in").hidden = !signedIn;
+  $("account-details").hidden = recovering;
+  if (recovering) $("set-password").hidden = false;
   $("choose-login").setAttribute("aria-pressed", String(view === "login"));
   $("choose-signup").setAttribute("aria-pressed", String(view === "signup"));
   for (const button of submitButtons) button.disabled = !connected || submitting;
@@ -33,36 +37,39 @@ function renderAuth() {
 
 function chooseView(next) {
   if (next === view || submitting) return;
+  const email = ({ login: $("email"), signup: $("signup-email"), forgot: $("forgot-email") })[view].value;
+  closeLoginPassword();
+  resetSignupPassword();
   view = next;
-  if (view === "signup") {
-    $("signup-email").value ||= $("email").value;
-    closeLoginPassword();
-  } else {
-    $("email").value ||= $("signup-email").value;
-    resetSignupPassword();
-  }
+  const input = ({ login: $("email"), signup: $("signup-email"), forgot: $("forgot-email") })[view];
+  input.value = email;
   if (connected) status("");
   renderAuth();
+  if (next === "forgot" || document.activeElement === document.body) input.focus();
 }
 $("choose-signup").addEventListener("click", () => chooseView("signup"));
 $("choose-login").addEventListener("click", () => chooseView("login"));
+$("forgot-password").addEventListener("click", () => chooseView("forgot"));
+$("back-to-login").addEventListener("click", () => chooseView("login"));
 renderAuth();
 
-let passwordMode = false;
-function setPasswordMode(enabled) {
-  passwordMode = enabled;
-  $("password-mode").setAttribute("aria-pressed", String(enabled));
-  $("password-mode").textContent = enabled ? "E-postayla giriş" : "Parolayla giriş";
-  $("login-password-panel").hidden = !enabled;
-  $("login-password").required = enabled;
-  $("login-submit").textContent = enabled ? "Giriş yap" : "Giriş bağlantısı gönder";
-  if (!enabled) closeLoginPassword();
-}
-
-function render(session) {
+function render(session, event) {
   signedIn = Boolean(session);
+  if (event === "PASSWORD_RECOVERY" && session) {
+    recovering = true;
+    try { sessionStorage.setItem(recoveryKey, session.user.id); } catch {}
+  } else if (!session) {
+    recovering = false;
+  } else if (!recovering) {
+    try { recovering = sessionStorage.getItem(recoveryKey) === session.user.id; } catch {}
+  }
   renderAuth();
   $("address").textContent = session?.user.email ?? "";
+}
+
+function clearRecovery() {
+  recovering = false;
+  try { sessionStorage.removeItem(recoveryKey); } catch {}
 }
 
 const theme = $("account-theme");
@@ -78,30 +85,40 @@ theme.addEventListener("change", () => {
 
 async function start() {
   if (!await available()) {
-    status("Üyelik ve giriş şu anda kullanılamıyor. X Notes’u bu tarayıcıda kullanabilirsin.");
+    status("Hesap hizmeti şu anda kullanılamıyor.");
     return;
   }
+  const callback = new URL(location.href);
   const client = await connect();
-  connected = true;
-  status("");
-  render(await currentSession());
-  setupProfile().catch(() => status("Profil servisi açılamadı."));
   client.auth.onAuthStateChange((event, session) => {
-    render(session);
+    if (event === "SIGNED_OUT") {
+      clearRecovery();
+      expandMenu(false);
+      $("set-password").hidden = true;
+      resetNewPassword();
+    }
+    render(session, event);
     if (event === "SIGNED_IN") {
       closeLoginPassword();
       resetSignupPassword();
       status("");
     }
-    if (event === "SIGNED_OUT") {
-      expandMenu(false);
-      $("set-password").hidden = true;
-      resetNewPassword();
+    if (event === "PASSWORD_RECOVERY") {
+      status("");
+      $("new-password").focus();
     }
   });
+  const session = await currentSession();
+  connected = true;
+  status("");
+  render(session);
+  if (!recovering && (callback.searchParams.has("error_code") || new URL(location.href).searchParams.has("code")
+    || new URLSearchParams(callback.hash.slice(1)).has("error_code"))) {
+    status("E-posta bağlantısı geçersiz veya süresi dolmuş. Bağlantıyı isteyen tarayıcıdan açmayı dene.");
+  }
+  setupProfile().catch(() => status("Profil servisi açılamadı."));
 
   const redirectTo = new URL("./", location.href).href;
-  $("password-mode").addEventListener("click", () => { if (!submitting) setPasswordMode(!passwordMode); });
   $("signup").addEventListener("submit", async event => {
     event.preventDefault();
     if (submitting || !connected) return;
@@ -131,19 +148,30 @@ async function start() {
   $("login").addEventListener("submit", async event => {
     event.preventDefault();
     if (submitting || !connected) return;
-    const mode = passwordMode;
-    const email = $("email").value.trim();
     submitting = true;
     renderAuth();
-    status(mode ? "Giriş yapılıyor…" : "Bağlantı gönderiliyor…");
+    status("Giriş yapılıyor…");
     try {
-      const { error } = mode
-        ? await client.auth.signInWithPassword({ email, password: $("login-password").value })
-        : await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: false } });
-      status(mode
-        ? error ? "Giriş yapılamadı. E-posta adresini ve parolanı kontrol et." : ""
-        : "Adresine ait bir hesap varsa giriş bağlantısı gönderilir. Gelen kutunu bu tarayıcıda aç.");
-    } catch { status(mode ? "Giriş yapılamadı." : "Bağlantı gönderilemedi."); }
+      const { error } = await client.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("login-password").value,
+      });
+      status(error ? "Giriş yapılamadı. E-posta adresini ve parolanı kontrol et." : "");
+    } catch { status("Giriş yapılamadı. Biraz sonra tekrar dene."); }
+    finally { submitting = false; renderAuth(); }
+  });
+
+  $("forgot").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitting || !connected) return;
+    submitting = true;
+    renderAuth();
+    status("Bağlantı isteniyor…");
+    try {
+      const { error } = await client.auth.resetPasswordForEmail($("forgot-email").value.trim(), { redirectTo });
+      if (error?.status === 429 || error?.status >= 500) status("Bağlantı gönderilemedi. Biraz sonra tekrar dene.");
+      else status("Bu adrese ait bir hesap varsa sıfırlama bağlantısı gönderilir. Bağlantıyı bu tarayıcıda aç.");
+    } catch { status("Bağlantı gönderilemedi. Biraz sonra tekrar dene."); }
     finally { submitting = false; renderAuth(); }
   });
 
@@ -152,7 +180,18 @@ async function start() {
     $("set-password").hidden = false;
     $("new-password").focus();
   });
-  $("cancel-password").addEventListener("click", () => {
+  $("cancel-password").addEventListener("click", async event => {
+    if (recovering) {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) status("Oturum kapatılamadı. Yeniden dene.");
+        else { $("email").focus(); status("Parola değiştirilmedi."); }
+      } catch { status("Oturum kapatılamadı. Yeniden dene."); }
+      finally { button.disabled = false; }
+      return;
+    }
     $("set-password").hidden = true;
     resetNewPassword();
     $("user-menu-button").focus();
@@ -160,13 +199,16 @@ async function start() {
   $("set-password").addEventListener("submit", async event => {
     event.preventDefault();
     const button = $("save-password");
-    button.disabled = true;
+    if (button.disabled) return;
+    button.disabled = $("cancel-password").disabled = true;
     status("Parola kaydediliyor…");
     try {
       const { error } = await client.auth.updateUser({ password: $("new-password").value });
       if (error) status("Parola kaydedilemedi. Daha uzun bir parola dene veya yeniden giriş yap.");
       else {
+        clearRecovery();
         $("set-password").hidden = true;
+        renderAuth();
         resetNewPassword();
         $("user-menu-button").focus();
         status("Parola kaydedildi.");
