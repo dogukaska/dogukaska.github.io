@@ -1,5 +1,5 @@
-@import url("/style.css?v=20261126d");
-@import url("/ui-compact.css?v=20261126d");
+@import url("/style.css?v=20261206cam");
+@import url("/ui-compact.css?v=20261206cam");
 .tool { max-width: 960px; }
 .tool header { display: block; margin-bottom: 18px; padding-right: 0; }
 .tool .back { display: inline-block; margin-bottom: 12px; font-size: .875rem; color: var(--mute); }

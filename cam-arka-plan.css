@@ -1,0 +1,34 @@
+:root {
+  --dc-canvas-base: #eff1f6;
+  --dc-canvas-top: #cfdff8;
+  --dc-canvas-bottom: #ceeaea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --dc-canvas-base: #101620;
+    --dc-canvas-top: #263956;
+    --dc-canvas-bottom: #153639;
+  }
+}
+:root[data-theme="dark"] {
+  --dc-canvas-base: #101620;
+  --dc-canvas-top: #263956;
+  --dc-canvas-bottom: #153639;
+}
+
+/* Legacy tools set their body background before loading the shared sheet. */
+html body {
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 17% 8%, var(--dc-canvas-top) 0, transparent 48%),
+    radial-gradient(ellipse at 92% 92%, var(--dc-canvas-bottom) 0, transparent 44%),
+    var(--dc-canvas-base);
+  background-attachment: fixed;
+}
+
+/* Harfiyen's editor panels retain their own surfaces over the shared canvas. */
+.harfiyen-canvas #root > [data-theme],
+.harfiyen-canvas #root main.bg-bg {
+  background: transparent;
+}

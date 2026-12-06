@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hesabım · Dijital Çakı</title>
 <link rel="icon" href="/icons/dijital-caki.svg">
-<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="/tool.css?v=20261206cam">
 <link rel="stylesheet" href="./controls.css?v=5">
-<link rel="stylesheet" href="./account.css?v=1">
-<script src="/theme.js?v=20261206hesap"></script>
-<script type="module" src="./app.js?v=6"></script>
+<link rel="stylesheet" href="./account.css?v=2">
+<script src="/theme.js?v=20261206cam"></script>
+<script type="module" src="./app.js?v=7"></script>
 </head>
 <body class="account-page">
 <main class="tool account-tool">
@@ -49,7 +49,7 @@
       </div>
       <h1 id="account-title">Hesabım</h1>
     </header>
-    <div id="auth-modes" class="row auth-modes" role="group" aria-label="Hesap işlemi">
+    <div id="auth-modes" hidden class="row auth-modes" role="group" aria-label="Hesap işlemi">
       <button id="choose-signup" type="button" aria-pressed="false">Üye ol</button>
       <button id="choose-login" type="button" aria-pressed="true">Giriş yap</button>
     </div>
@@ -70,7 +70,7 @@
       <button id="signup-submit" type="submit" class="primary auth-submit" disabled>Üye ol</button>
       <p id="signup-status" class="intro" role="status" hidden></p>
     </form>
-    <form id="login" class="auth-form">
+    <form id="login" class="auth-form" hidden>
       <label for="email">E-posta adresi</label>
       <input id="email" type="email" autocomplete="username" required>
       <div>
@@ -140,8 +140,8 @@
         </div>
       </form>
     </div>
-    <p id="status" role="status">Hesap bağlantısı kontrol ediliyor…</p>
-    <div id="local-storage-note" class="auth-storage">
+    <p id="status" role="status">Oturum kontrol ediliyor…</p>
+    <div id="local-storage-note" class="auth-storage" hidden>
       <a id="continue-locally" href="/x-notes/">X Notes’u üyeliksiz kullan</a>
       <p>Üyeliksiz kullanımda X Notes verileri bu tarayıcıda saklanır. Bulut yedeğini hesabınla başka bir cihazda da açabilirsin.</p>
     </div>

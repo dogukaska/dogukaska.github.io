@@ -18,6 +18,7 @@ tooltips();
 
 let view = location.hash === "#uye-ol" ? "signup" : "login";
 let signedIn = false;
+let checkingSession = true;
 let recovering = false;
 let connected = false;
 let submitting = false;
@@ -29,11 +30,11 @@ let changingPassword = false;
 const recoveryKey = "dc:password-recovery";
 
 function renderAuth() {
-  $("auth-modes").hidden = signedIn;
-  $("local-storage-note").hidden = signedIn;
-  for (const form of ["login", "signup"]) $(form).hidden = signedIn || view !== form;
-  $("signed-in").hidden = !signedIn;
-  $("account-portrait-menu").hidden = !signedIn || recovering;
+  const guest = !checkingSession && !signedIn;
+  $("auth-modes").hidden = $("local-storage-note").hidden = !guest;
+  for (const form of ["login", "signup"]) $(form).hidden = !guest || view !== form;
+  $("signed-in").hidden = checkingSession || !signedIn;
+  $("account-portrait-menu").hidden = checkingSession || !signedIn || recovering;
   $("account-emblem").hidden = signedIn;
   $("account-details").hidden = recovering || changingPassword;
   $("set-password").hidden = !recovering && !changingPassword;
@@ -131,6 +132,8 @@ async function checkSignup() {
 
 async function start() {
   if (!await available()) {
+    checkingSession = false;
+    renderAuth();
     status("Hesap hizmeti şu anda kullanılamıyor.");
     return;
   }
@@ -155,6 +158,7 @@ async function start() {
     }
   });
   const session = await currentSession();
+  checkingSession = false;
   connected = true;
   status("");
   render(session);
@@ -356,4 +360,8 @@ async function setupProfile() {
     }
   });
 }
-start().catch(() => status("Hesap servisi açılamadı. Biraz sonra yeniden dene."));
+start().catch(() => {
+  checkingSession = false;
+  renderAuth();
+  status("Hesap servisi açılamadı. Biraz sonra yeniden dene.");
+});

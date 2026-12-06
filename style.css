@@ -1,3 +1,5 @@
+@import url("/cam-arka-plan.css?v=1");
+
 /* Tasarım: siyah-beyaz, sade, cam görünüm. Tüm uygulamalar aynı değişkenleri kullanır. */
 :root {
   color-scheme: light;
@@ -26,9 +28,6 @@
 html, body { margin: 0; min-height: 100%; }
 body {
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
-  background: radial-gradient(60% 50% at 15% 0%, var(--halo-a), transparent 70%),
-              radial-gradient(60% 60% at 100% 100%, var(--halo-b), transparent 70%), var(--bg);
-  background-attachment: fixed;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .glass {
@@ -36,10 +35,6 @@ body {
   -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
 }
 main { max-width: 970px; margin: 0 auto; padding: clamp(44px, 8vw, 82px) clamp(18px, 5vw, 40px) 44px; }
-.catalog-page {
-  background: var(--bg);
-  background: light-dark(#faf9f6, #252628);
-}
 .catalog-page main { max-width: 760px; padding-top: clamp(18px, 4vw, 40px); }
 .catalog-page [hidden], .catalog-searching .pinned-tools { display: none !important; }
 header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -52,6 +47,9 @@ body.catalog-page .page-actions { position: static; margin-inline-start: auto; f
 .catalog-page .account-link {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   color: var(--ink); background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--shadow);
+}
+.catalog-page .account-link img {
+  display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover;
 }
 .catalog-page .account-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .catalog-search {
