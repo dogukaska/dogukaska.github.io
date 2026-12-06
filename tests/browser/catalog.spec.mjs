@@ -11,6 +11,31 @@ async function openCategory(page, name) {
   return page.getByRole("region", { name, exact: true });
 }
 
+test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "export async function available() { return false; } export const connect = null, currentSession = null, backups = null; export class BackupConflict extends Error {}",
+  }));
+  await page.goto("/hesap/");
+  const modes = page.getByRole("group", { name: "Hesap işlemi" });
+  await expect(modes.getByRole("button", { name: "Giriş yap" })).toHaveAttribute("aria-pressed", "true");
+  await modes.getByRole("button", { name: "Üye ol" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Üyelik ve giriş şu anda kullanılamıyor");
+  await expect(page.getByText("Üyeliksiz kullanım", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "X Notes’u üyeliksiz kullan" })).toBeVisible();
+
+  const signup = page.locator("#signup");
+  await expect(signup.getByRole("button", { name: "Üye ol", exact: true })).toBeDisabled();
+  await expect(signup.getByRole("checkbox")).toBeChecked();
+  await signup.getByLabel("Parola", { exact: true }).fill("Güçlü12!Parola");
+  await expect(signup.getByText("Güçlü", { exact: true })).toBeVisible();
+  await signup.getByRole("button", { name: "Parolayı göster" }).click();
+  await expect(signup.getByLabel("Parola", { exact: true })).toHaveAttribute("type", "text");
+  await modes.getByRole("button", { name: "Giriş yap" }).click();
+  await expect(signup).toBeHidden();
+  await expect(page.locator("#login")).toBeVisible();
+});
+
 test("QR logosu ve QR görseli bitmap desteği olmadan açılır", async ({ page }) => {
   await page.addInitScript(() => {
     window.createImageBitmap = async () => { throw new Error("Bitmap açılamadı"); };

@@ -6,7 +6,7 @@ Supabase Dashboard’da **Authentication → URL Configuration → Redirect URLs
 
 [`hesap/config.js`](../hesap/config.js) dosyasında yalnızca Project URL ve publishable key kullanılır. Hizmet anahtarları sunucu tarafı işlemleri içindir.
 
-- X Notes notları, taslakları, profil ve not görsellerini bir yedek olarak saklar. İlk yükleme veya otomatik eşitleme kullanıcı tarafından başlatılır. İki cihazda ayrı değişiklikler bulunursa iki kopya korunur. Kullanıcı bulut kopyasını açtığında mevcut yerel kopya kurtarma bölümüne eklenir.
+- X Notes notları, taslakları, profil ve not görsellerini bir yedek olarak saklar. Üyelik sırasında otomatik yedekleme seçilirse X Notes açıldığında eşitleme başlar. Başka bir cihazda bulunan ve bir hesaba bağlanmamış notlar için o cihazda ayrıca eşitleme açılır. Mevcut hesaplar otomatik yedeklemeyi Yedekleme menüsünden açabilir. İki cihazda ayrı değişiklikler bulunursa iki kopya korunur. Kullanıcı bulut kopyasını açtığında mevcut yerel kopya kurtarma bölümüne eklenir.
 - Metni Seslendir, izin verilen ses aralığını tek bir özel WAV örneği olarak saklar. Metinler ve sonuç dosyaları tarayıcıda işlenir. Hesaba kaydetmek için kayıt veya dosya seçildikten sonra **Benim sesim olarak kaydet** düğmesi kullanılır.
 - X Notes’taki `.xnotes` yedeği hesap bağlantısı olmadan indirilebilir ve tekrar açılabilir.
 

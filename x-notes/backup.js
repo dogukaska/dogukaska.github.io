@@ -28,6 +28,10 @@ export function setupBackup({ canRestore, restored }) {
     $("backup-restore-file").disabled = working || !$("backup-file").files.length;
     active.checked = optedIn;
     fromCloud.hidden = !latest?.parts;
+    for (const label of document.querySelectorAll("[data-storage-state]")) {
+      label.textContent = !user ? "Notların bu tarayıcıda saklanır."
+        : optedIn ? "Otomatik bulut yedekleme açık." : "Bu cihazda otomatik yedekleme kapalı.";
+    }
   }
 
   async function recovery() {
@@ -147,18 +151,35 @@ export function setupBackup({ canRestore, restored }) {
   update();
 
   import("/hesap/cloud.js?v=2").then(async module => {
-    if (!await module.available()) return;
+    if (!await module.available()) {
+      $("backup-unavailable").hidden = false;
+      return;
+    }
     CloudConflict = module.BackupConflict;
-    $("backup-cloud").hidden = false;
     const client = await module.connect();
     const setUser = session => {
       if ((session?.user.id ?? null) === (user?.id ?? null)) return;
+      clearTimeout(timer);
       user = session?.user ?? null;
       cloud = user ? module.backups(client, user.id, "notes") : null;
       latest = null;
       optedIn = false;
       if (user) {
-        try { optedIn = localStorage.getItem("dc:xnotes:sync:" + user.id) === "true"; } catch {}
+        const accountId = user.id;
+        const key = "dc:xnotes:sync:" + accountId;
+        let preference = null;
+        try { preference = localStorage.getItem(key); } catch {}
+        optedIn = preference === "true";
+        if (preference === null && user.user_metadata?.x_notes_backup === true) {
+          snapshot(accountId).then(({ data, owner }) => {
+            if (accountId !== user?.id) return;
+            try { if (localStorage.getItem(key) !== null) return; } catch {}
+            // A device with existing unlinked notes requires its own explicit choice.
+            optedIn = owner === accountId || (!owner && isEmpty(data));
+            update();
+            queue();
+          }).catch(() => {});
+        }
       }
       $("backup-login").hidden = Boolean(user);
       $("backup-account").hidden = !user;
@@ -168,5 +189,5 @@ export function setupBackup({ canRestore, restored }) {
     };
     setUser(await module.currentSession());
     client.auth.onAuthStateChange((_, session) => setUser(session));
-  }).catch(() => {});
+  }).catch(() => { $("backup-unavailable").hidden = false; });
 }

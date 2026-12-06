@@ -40,3 +40,10 @@
 }
 #account-profile { margin-block-end: 16px; }
 .account-photo-preview { display: block; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+
+.auth-modes { margin-top: 0; }
+.auth-modes [aria-pressed="true"] { color: var(--solid-ink); background: var(--solid); border-color: var(--solid); }
+.auth-storage { margin-block: 14px; color: var(--mute); font-size: .875rem; }
+.auth-storage strong { color: var(--ink); }
+#signup .backup-choice { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; }
+#signup .backup-choice input { margin-top: 4px; }
