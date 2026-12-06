@@ -137,6 +137,8 @@ test("dosya sıkıştırıcı XZ açılmazsa ZIP sunar ve sıkıştırılamayan 
 });
 
 test("dosya sıkıştırma iptal edilebilir ve yeniden başlatılabilir", async ({ page }) => {
+  // Bu senaryo ZIP işçisinin iptal edilip yeniden çalıştırılmasını ölçer.
+  await page.route("**/dosya/arsiv/vendor/libarchive.js", route => route.abort());
   await page.route("**/dosya/sikistir/zip-worker.js?*", route => route.fulfill({
     contentType: "application/javascript", body: "self.onmessage = () => {};",
   }), { times: 1 });
@@ -152,6 +154,7 @@ test("dosya sıkıştırma iptal edilebilir ve yeniden başlatılabilir", async 
   await expect(page.getByRole("button", { name: "ZIP indir" })).toHaveCount(0);
   await start.click();
   await expect(page.getByRole("status")).toHaveText("Arşiv hazır.");
+  await expect(page.getByRole("button", { name: "ZIP indir" })).toBeVisible();
 });
 
 test("varsayılan çıktı PDF'i kendi biçiminde indirir ve içerik korunur", async ({ page }) => {
