@@ -1,4 +1,5 @@
 import { projectUrl, publishableKey } from "./config.js?v=1";
+import { sessionStorageKey } from "./session.js?v=1";
 
 const bucket = "dc-private-backups";
 const partSize = 8 * 1024 * 1024;
@@ -29,7 +30,7 @@ export function connect() {
     script.src = new URL("./vendor/supabase.js?v=2.120.0", import.meta.url);
     script.onload = () => {
       try {
-        resolve(window.supabase.createClient(projectUrl, publishableKey, { auth: { flowType: "pkce" } }));
+        resolve(window.supabase.createClient(projectUrl, publishableKey, { auth: { flowType: "pkce", storageKey: sessionStorageKey } }));
       } catch (error) { reject(error); }
     };
     script.onerror = () => reject(Error("Hesap servisi açılamadı."));

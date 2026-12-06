@@ -11,6 +11,68 @@ async function openCategory(page, name) {
   return page.getByRole("region", { name, exact: true });
 }
 
+test("oturum beklenirken üyelik ekranı görünmez", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => true;
+      export const backups = () => ({ head: async () => null });
+      export const connect = async () => ({ auth: { onAuthStateChange() {} } });
+      const pending = new Promise(resolve => {
+        window.releaseAccountSession = () => resolve({ user: { id: "test", email: "test@example.test" } });
+      });
+      export const currentSession = () => pending;
+    `,
+  }));
+  await page.goto("/hesap/#uye-ol");
+  await page.waitForFunction(() => typeof window.releaseAccountSession === "function");
+  await expect(page.getByRole("status").first()).toHaveText("Oturum kontrol ediliyor…");
+  await expect(page.locator("#auth-modes")).toBeHidden();
+  await expect(page.locator("#signup")).toBeHidden();
+  await expect(page.locator("#login")).toBeHidden();
+  await page.evaluate(() => window.releaseAccountSession());
+  await expect(page.locator("#account-details")).toBeVisible();
+  await expect(page.locator("#account-email")).toHaveText("test@example.test");
+  await expect(page.locator("#signup")).toBeHidden();
+});
+
+test("anasayfa hesabım simgesi profil fotoğrafını ve çıkışı izler", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("sb-fipnkknquezczlohssms-auth-token", "{}"));
+  await page.route("**/hesap/profile.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      const png = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGM0KF7LAANMDEgANwcAQicBWIH2ijEAAAAASUVORK5CYII=";
+      const photo = new Blob([Uint8Array.from(atob(png), character => character.charCodeAt(0))], { type: "image/png" });
+      export async function watchProfile(changed) {
+        changed({ profile: { photo } });
+        window.endPortraitSession = () => changed(null);
+        return { refresh() {} };
+      }
+    `,
+  }));
+  await page.goto("/");
+  const account = page.getByRole("link", { name: "Hesabım" });
+  const photo = account.locator("img");
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBe(4);
+  await expect(account.locator("svg")).toBeHidden();
+  await page.evaluate(() => window.endPortraitSession());
+  await expect(photo).toBeHidden();
+  await expect(account.locator("svg")).toBeVisible();
+});
+
+test("cam arka plan ana sayfa, araçlar ve X Notes’ta ortaktır", async ({ page }) => {
+  for (const path of ["/", "/hesap/", "/foto/", "/pdf-epub/", "/x-notes/"]) {
+    await page.goto(path);
+    for (const [theme, expected] of [["light", "207, 223, 248"], ["dark", "38, 57, 86"]]) {
+      await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+      await expect.poll(() => page.locator("body").evaluate(body => getComputedStyle(body).backgroundImage))
+        .toMatch(new RegExp("radial-gradient.*" + expected));
+    }
+  }
+});
+
 test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", async ({ page }) => {
   await page.route("**/hesap/cloud.js?*", route => route.fulfill({
     contentType: "text/javascript",
