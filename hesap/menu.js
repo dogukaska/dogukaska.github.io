@@ -1,12 +1,12 @@
 export function accountMenu(trigger, menu) {
-  const entries = () => [...menu.querySelectorAll("a[href], button:not(:disabled), select:not(:disabled)")];
+  const entries = () => [...menu.querySelectorAll("a[href], button:not(:disabled), input[type=radio]:checked:not(:disabled)")];
   function expand(open, focus = false) {
     menu.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
     if (focus) (open ? entries()[0] : trigger)?.focus();
   }
 
-  trigger.addEventListener("click", () => expand(menu.hidden, menu.hidden));
+  trigger.addEventListener("click", () => expand(menu.hidden));
   trigger.addEventListener("keydown", event => {
     if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
     event.preventDefault();
@@ -16,7 +16,7 @@ export function accountMenu(trigger, menu) {
   });
   menu.addEventListener("keydown", event => {
     if (event.key === "Escape") { event.preventDefault(); expand(false, true); return; }
-    if (event.target.tagName === "SELECT") return;
+    if (event.target.matches("input[type=radio]")) return;
     const targets = entries();
     const index = targets.indexOf(document.activeElement);
     const moves = {

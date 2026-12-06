@@ -1,6 +1,6 @@
 import { projectUrl, publishableKey } from "./config.js?v=1";
 import { available, connect, currentSession } from "./cloud.js?v=3";
-import { accountMenu } from "./menu.js?v=1";
+import { accountMenu } from "./menu.js?v=2";
 import { passwordField, passwordStrength } from "./password.js?v=2";
 import { tooltips } from "./tooltip.js?v=2";
 
@@ -112,11 +112,14 @@ function clearRecovery() {
 }
 
 const theme = $("account-theme");
-const syncTheme = () => { theme.value = document.documentElement.dataset.theme || "system"; };
+const syncTheme = () => {
+  const value = document.documentElement.dataset.theme || "system";
+  for (const option of theme.querySelectorAll("input")) option.checked = option.value === value;
+};
 syncTheme();
 new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-theme.addEventListener("change", () => {
-  const value = theme.value;
+theme.addEventListener("change", event => {
+  const value = event.target.value;
   try { if (value === "system") localStorage.removeItem("tema"); else localStorage.setItem("tema", value); } catch {}
   if (value === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = value;

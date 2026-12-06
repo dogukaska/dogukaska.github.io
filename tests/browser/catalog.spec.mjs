@@ -697,3 +697,56 @@ test("hesap bağlantısı zaman aşımından sonra aynı sayfada yeniden deneneb
   await expect(retry).toBeHidden();
   expect(checks).toBe(2);
 });
+
+test("profil menüsü fotoğrafın altına açılır ve görünüm seçimi menünün içinde kalır", async ({ page, browserName }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => true;
+      export const backups = () => ({ head: async () => null });
+      export const connect = async () => ({ auth: { onAuthStateChange() {} } });
+      export const currentSession = async () => ({ user: { id: "menu-test", email: "uzun.profil.adresi@example.test" } });
+    `,
+  }));
+  await page.goto("/hesap/");
+  const trigger = page.getByRole("button", { name: "Hesap seçenekleri" });
+  const menu = page.locator("#user-menu");
+  const activate = target => browserName === "webkit" ? target.tap() : target.click();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 820 });
+    await activate(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(menu).toBeVisible();
+    await menu.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+    const [anchor, box] = await Promise.all([trigger.boundingBox(), menu.boundingBox()]);
+    expect(box.y - anchor.y - anchor.height).toBeGreaterThanOrEqual(8);
+    expect(Math.abs(box.x + box.width - anchor.x - anchor.width)).toBeLessThan(2);
+    expect(box.x).toBeGreaterThanOrEqual(12);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
+    await expectControlLayout(menu.locator(".account-theme-options"), "label");
+    await expect(menu.locator('input[value="system"]')).toBeChecked();
+    await expect(menu.locator('input[value="system"]')).not.toBeFocused();
+    await activate(menu.getByText("Koyu", { exact: true }));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(menu).toBeVisible();
+    await activate(menu.getByText("Açık", { exact: true }));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await activate(menu.getByText("Cihaz ayarı", { exact: true }));
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    await activate(trigger);
+    await expect(menu).toBeHidden();
+  }
+  await trigger.press("ArrowDown");
+  const deviceTheme = menu.getByRole("radio", { name: "Cihaz ayarı" });
+  await expect(deviceTheme).toBeFocused();
+  await deviceTheme.press("ArrowRight");
+  await expect(menu.getByRole("radio", { name: "Açık", exact: true })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(menu).toBeHidden();
+  await activate(trigger);
+  if (browserName === "webkit") await page.touchscreen.tap(8, 200);
+  else await page.mouse.click(8, 200);
+  await expect(menu).toBeHidden();
+});

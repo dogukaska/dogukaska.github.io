@@ -7,9 +7,9 @@
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261206surface">
 <link rel="stylesheet" href="./controls.css?v=5">
-<link rel="stylesheet" href="./account.css?v=2">
+<link rel="stylesheet" href="./account.css?v=3">
 <script src="/theme.js?v=20261206cam"></script>
-<script type="module" src="./app.js?v=10"></script>
+<script type="module" src="./app.js?v=20261206menu"></script>
 </head>
 <body class="account-page">
 <main class="tool account-tool">
@@ -30,12 +30,14 @@
             <strong id="menu-name">Hesabım</strong>
             <p id="address"></p>
           </div>
-          <label for="account-theme">Görünüm</label>
-          <select id="account-theme">
-            <option value="system">Cihaz ayarı</option>
-            <option value="light">Açık</option>
-            <option value="dark">Koyu</option>
-          </select>
+          <fieldset class="account-menu-theme" id="account-theme">
+            <legend>Görünüm</legend>
+            <div class="account-theme-options">
+              <label><input type="radio" name="account-theme" value="system"><span>Cihaz ayarı</span></label>
+              <label><input type="radio" name="account-theme" value="light"><span>Açık</span></label>
+              <label><input type="radio" name="account-theme" value="dark"><span>Koyu</span></label>
+            </div>
+          </fieldset>
           <button id="open-password" type="button">Parola belirle</button>
           <button id="sign-out" type="button">Çıkış yap</button>
         </div>

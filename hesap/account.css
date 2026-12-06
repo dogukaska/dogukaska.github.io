@@ -90,7 +90,7 @@
 #user-menu-button .account-icon { width: 15px; height: 15px; }
 .account-tool .dc-user-menu {
   z-index: 80; position: absolute; inset-inline-end: 0; top: calc(100% + 10px);
-  margin: 0; width: min(270px, calc(100vw - 32px)); gap: 8px; padding: 14px;
+  margin: 0; width: min(256px, calc(100vw - 32px)); max-height: calc(100dvh - 78px); overflow: auto; gap: 8px; padding: 14px;
   color: var(--ink); background: light-dark(#f7fafff5, #142134f5);
   border-color: var(--glass-edge); border-radius: 17px;
   box-shadow: 0 20px 50px light-dark(#25456e30, #0009);
@@ -101,8 +101,17 @@
 .account-menu-identity { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .account-menu-identity p { margin: 2px 0 0; font-size: .8rem; color: var(--mute); }
 .account-tool .dc-user-menu button:hover { background: var(--field-fill); }
-@media (max-width: 560px) {
-  .account-tool .dc-user-menu { position: fixed; top: auto; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); width: auto; animation-name: account-sheet-in; }
-  @keyframes account-sheet-in { from { opacity: 0; transform: translateY(12px); } }
+#user-menu-button[aria-expanded="true"] .account-icon { transform: rotate(180deg); }
+.account-menu-theme { margin: 0; padding: 0; min-width: 0; border: 0; }
+.account-menu-theme legend { margin-bottom: 5px; padding: 0; color: var(--mute); font-size: .8rem; }
+.account-theme-options { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px; }
+.account-theme-options label { position: relative; display: block; min-width: 0; cursor: pointer; }
+.account-tool .account-theme-options input { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
+.account-theme-options span {
+  display: grid; place-items: center; min-height: 36px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--field-fill);
+  color: var(--ink); text-align: center; font-size: .8rem;
 }
+.account-theme-options input:checked + span { background: var(--solid); color: var(--solid-ink); }
+.account-theme-options input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .account-tool .dc-user-menu { animation: none; } }
