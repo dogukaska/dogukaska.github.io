@@ -477,8 +477,9 @@ test("Hesaplama kategorisi tüm araçları açar ve arama listeyi süzer", async
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();
-  await page.getByRole("link", { name: "Hesaplama araçları" }).click();
-  await expect(page.getByRole("navigation", { name: "Hesaplama araçları" }).getByRole("link")).toHaveCount(19);
+  await page.getByRole("link", { name: "Uygulamalar" }).click();
+  await expect(page).toHaveURL(/#hesaplama$/);
+  await expect(page.getByRole("region", { name: "Hesaplama", exact: true }).getByRole("link")).toHaveCount(19);
 });
 
 test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {
