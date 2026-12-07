@@ -7,7 +7,7 @@ export const CATEGORIES = [
   ] },
   { id: "foto", name: "Fotoğraf", apps: [
     { name: "Foto Araçları", desc: "Arka plan sil, dönüştür, sıkıştır", terms: "heic jpg jpeg png webp avif resim format arka plan", url: "/foto/", icon: "image" },
-    { name: "Görsel Gizle", desc: "Yüzleri bul ve gizle", terms: "mozaik sansür fotoğraf karart", url: "/foto/gizle/", icon: "image" },
+    { name: "Görsel Gizle", desc: "Yüzleri ve özel bilgileri gizle", terms: "mozaik sansür fotoğraf karart ekran görüntüsü telefon numarası iban adres plaka tc kimlik e-posta", url: "/foto/gizle/", icon: "image" },
     { name: "Hedef Boyuta Küçült", desc: "KB sınırına indir", terms: "fotoğraf sıkıştır dosya boyutu kb mb", url: "/foto/hedef-boyut/", icon: "image" },
     { name: "Görsele Filigran", desc: "Metin veya logo ekle", terms: "jpg png gif filigran damga", url: "/foto/studyo/?arac=filigran", icon: "image" },
     { name: "Fotoğraf Baskı Boyutu", desc: "Piksel ve santimetre arasında hesapla", terms: "baskı fotoğraf ölçü ppi dpi piksel çözünürlük", url: "/foto/baski-boyutu/", icon: "image" },
@@ -29,7 +29,7 @@ export const CATEGORIES = [
     { name: "Belge Tarayıcı", desc: "Belgeyi tara, düzelt, PDF yap", terms: "kamera tarama pdf kitap", url: "/belge/", icon: "scan" },
     { name: "Kitap Çevirici", desc: "PDF’yi EPUB’a dönüştür", terms: "e kitap e-kitap dönüştür e okuyucu", url: "/pdf-epub/", icon: "book" },
     { name: "PDF Düzenle", desc: "Sayfaları sırala ve döndür", terms: "pdf birleştir pdf ayır sayfa çıkar", url: "/belge/pdf/", icon: "file" },
-    { name: "Metni Kopyala", desc: "Görselden metin çıkar", terms: "ocr resimden yazı fotoğraftan metin", url: "/belge/ocr/", icon: "scan" },
+    { name: "Metni Kopyala", desc: "Görselden metin çıkar", terms: "ocr resimden yazı fotoğraftan metin ekran görüntüsü yazıya çevir", url: "/belge/ocr/", icon: "scan" },
     { name: "PDF Küçült", desc: "Dosya boyutunu azalt", terms: "pdf sıkıştır kalite boyut", url: "/belge/pdf-araclari/?arac=kucult", icon: "file" },
     { name: "OCR PDF", desc: "Taramayı aranabilir yap", terms: "pdf ocr türkçe aranabilir seçilebilir metin", url: "/belge/pdf-araclari/?arac=ocr", icon: "scan" },
     { name: "Sayfa Numarası", desc: "PDF’i numaralandır", terms: "pdf sayfa numarası pozisyon boyut", url: "/belge/pdf-araclari/?arac=numara", icon: "file" },
