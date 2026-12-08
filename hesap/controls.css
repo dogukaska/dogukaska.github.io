@@ -1,7 +1,10 @@
 .dc-tooltip {
   position: fixed;
   z-index: 90;
-  pointer-events: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  width: max-content;
   max-width: min(240px, calc(100vw - 16px));
   padding: 5px 8px;
   border-radius: 7px;
@@ -9,6 +12,9 @@
   background: #2e3033;
   font: 500 .8rem/1.35 system-ui, sans-serif;
 }
+.dc-tooltip[hidden] { display: none; }
+.dc-tooltip-text { display: block; }
+.dc-tooltip-outgoing { position: absolute; inset: 5px 8px; pointer-events: none; }
 .dc-tooltip[data-instant="false"] { animation: dc-tooltip-enter 130ms ease-out; }
 @keyframes dc-tooltip-enter { from { opacity: 0; transform: translateY(3px); } }
 .password-guide { margin: 6px 0; padding-inline-start: 20px; font-size: .875rem; color: var(--mute); }
