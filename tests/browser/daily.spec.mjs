@@ -486,6 +486,30 @@ test("Harem gram altını canlı günceller ve son fiyatı saklar", async ({ pag
   await expect(note).toHaveText("Son alınan fiyat");
 });
 
+test("Döviz toplamları NumberFlow ile güncellenir ve hareket tercihini izler", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const feed = await mockHarem(page);
+  await page.goto("/doviz/");
+  await expect.poll(() => feed.connections).toBe(1);
+  feed.send({ KULCEALTIN: [5990, 6000] });
+  const amount = page.locator("#rate-amount");
+  const cost = page.locator("#rate-cost");
+  const flow = page.locator("#rate-cost + number-flow");
+  await expect(flow).toBeVisible();
+  await amount.fill("10");
+  await expect(flow).toHaveJSProperty("value", 60000);
+  await expect(flow).toHaveJSProperty("computedAnimated", false);
+  await expect(cost).toHaveText("60.000,00 TL");
+  await expect(flow).toHaveAttribute("aria-hidden", "true");
+  await amount.fill("100000000");
+  await expect(flow).toBeHidden();
+  await expect(cost).toHaveText("600.000.000.000,00 TL");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await amount.fill("");
+  await expect(cost).toHaveText("—");
+});
+
 test("Harem dövizindeki değişiklikler yalnızca ilgili kuru günceller", async ({ page }) => {
   const feed = await mockHarem(page);
   await page.goto("/doviz/");

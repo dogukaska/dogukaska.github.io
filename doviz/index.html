@@ -6,13 +6,13 @@
 <title>Döviz ve Altın Çevirici · Dijital Çakı</title>
 <meta name="description" content="Harem Altın’ın gram altın ve döviz alış satış kurlarını takip et, TL karşılığını hesapla.">
 <meta name="theme-color" content="#efede8">
-<link rel="modulepreload" href="app.js?v=8">
+<link rel="modulepreload" href="app.js?v=9">
 <link rel="modulepreload" href="/hesapkitap/amounts.js">
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261126d">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="/theme.js?v=20261126c"></script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </head>
 <body>
 <main class="tool currency-tool">
@@ -61,8 +61,8 @@
         </label>
       </div>
       <div class="converter-results" aria-live="polite" aria-atomic="true">
-        <div><span>Alırken ödersin</span><output id="rate-cost" for="rate-amount rate-unit" aria-live="off">—</output></div>
-        <div><span>Satarken alırsın</span><output id="rate-value" for="rate-amount rate-unit" aria-live="off">—</output></div>
+        <div><span>Alırken ödersin</span><output id="rate-cost" for="rate-amount rate-unit" aria-live="off">—</output><number-flow aria-hidden="true" hidden></number-flow></div>
+        <div><span>Satarken alırsın</span><output id="rate-value" for="rate-amount rate-unit" aria-live="off">—</output><number-flow aria-hidden="true" hidden></number-flow></div>
       </div>
       <p id="converter-note" class="rate-note" role="status" hidden></p>
     </div>

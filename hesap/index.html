@@ -7,9 +7,9 @@
 <link rel="icon" href="/icons/dijital-caki.svg">
 <link rel="stylesheet" href="/tool.css?v=20261206surface">
 <link rel="stylesheet" href="./controls.css?v=5">
-<link rel="stylesheet" href="./account.css?v=3">
+<link rel="stylesheet" href="./account.css?v=4">
 <script src="/theme.js?v=20261206cam"></script>
-<script type="module" src="./app.js?v=20261206menu"></script>
+<script type="module" src="./app.js?v=20261208glass"></script>
 </head>
 <body class="account-page">
 <main class="tool account-tool">
@@ -51,9 +51,9 @@
       </div>
       <h1 id="account-title">Hesabım</h1>
     </header>
-    <div id="auth-modes" hidden class="row auth-modes" role="group" aria-label="Hesap işlemi">
-      <button id="choose-signup" type="button" aria-pressed="false">Üye ol</button>
-      <button id="choose-login" type="button" aria-pressed="true">Giriş yap</button>
+    <div id="auth-modes" hidden class="auth-modes" role="group" aria-label="Hesap işlemi">
+      <button id="choose-signup" type="button" aria-controls="signup" aria-pressed="false">Üye ol</button>
+      <button id="choose-login" type="button" aria-controls="login" aria-pressed="true">Giriş yap</button>
     </div>
     <form id="signup" class="auth-form" hidden>
       <label for="signup-email">E-posta adresi</label>
