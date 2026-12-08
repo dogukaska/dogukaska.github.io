@@ -1,4 +1,4 @@
-@import url("/cam-arka-plan.css?v=1");
+@import url("/cam-arka-plan.css?v=2");
 
 /* Tasarım: siyah-beyaz, sade, cam görünüm. Tüm uygulamalar aynı değişkenleri kullanır. */
 :root {
@@ -141,3 +141,7 @@ body.catalog-page .page-actions { position: static; margin-inline-start: auto; f
 .catalog-footer p { margin: 0; }
 .catalog-footer a { color: var(--ink); text-underline-offset: .2em; }
 .catalog-footer a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 340px) {
+  .catalog-footer { padding-inline: 8px; }
+}

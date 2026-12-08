@@ -141,14 +141,21 @@ test("araç açıklaması bilgi düğmesinden açılır ve yerleşimi bozmaz", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("cam arka plan ana sayfa, araçlar ve X Notes’ta ortaktır", async ({ page }) => {
-  for (const path of ["/", "/hesap/", "/foto/", "/pdf-epub/", "/x-notes/"]) {
+test("Dijital Çakı sayfaları düz zemini izler, bağımsız uygulamalar kendi temasını kullanır", async ({ page }) => {
+  const paths = ["/", "/hesap/", "/foto/", "/pdf-epub/", "/video/harfiyen/", "/video/harfiyen/studyo/", "/plan/vardiya/"];
+  for (const path of paths) {
     await page.goto(path);
-    for (const [theme, expected] of [["light", "207, 223, 248"], ["dark", "38, 57, 86"]]) {
+    const body = page.locator("body");
+    for (const [theme, canvas] of [["light", "rgb(241, 239, 233)"], ["dark", "rgb(36, 36, 37)"]]) {
       await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
-      await expect.poll(() => page.locator("body").evaluate(body => getComputedStyle(body).backgroundImage))
-        .toMatch(new RegExp("radial-gradient.*" + expected));
+      await expect(body).toHaveCSS("background-image", "none");
+      await expect(body).toHaveCSS("background-color", canvas);
     }
+  }
+  for (const path of ["/x-notes/", "/dirav/"]) {
+    await page.goto(path);
+    expect(await page.locator("body").evaluate(body =>
+      getComputedStyle(body).getPropertyValue("--dc-canvas-base").trim())).toBe("");
   }
 });
 
@@ -693,7 +700,7 @@ test("PDF birleştirme ve kare kod sorguları ilgili araçları açar", async ({
   await expect(page.getByRole("heading", { name: "PDF Birleştir" })).toBeVisible();
 });
 
-test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async ({ page }) => {
+test("sabitlenenler ve ortak alanlar nötr temayı izler", async ({ page }) => {
   await page.goto("/");
   const pinned = page.getByRole("region", { name: "Sabitlenenler" });
   for (const theme of ["light", "dark"]) {
@@ -717,6 +724,8 @@ test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async (
   const modes = page.getByRole("group", { name: "Hesap işlemi" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    await expect(page.locator(".account-panel")).toHaveCSS("background-image", "none");
+    expect(await modes.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toBe("none");
     for (const width of widths) {
       await page.setViewportSize({ width, height: 820 });
       await expectControlLayout(modes, "button");
@@ -724,7 +733,7 @@ test("sabitlenenler ve ortak alanlar cam arka planın temasını izler", async (
   }
   await page.goto("/dosya/toplu-adlandir/");
   const prefix = page.getByLabel("Dosya adı öneki");
-  for (const [theme, canvas] of [["light", "rgb(239, 241, 246)"], ["dark", "rgb(16, 22, 32)"]]) {
+  for (const [theme, canvas] of [["light", "rgb(241, 239, 233)"], ["dark", "rgb(36, 36, 37)"]]) {
     await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
     await expect(prefix).toHaveCSS("background-color", canvas);
   }

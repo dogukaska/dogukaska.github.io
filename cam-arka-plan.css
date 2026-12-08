@@ -1,30 +1,21 @@
+/* Ortak sayfa zemini. Tema seçimi sayfanın data-theme değerini izler. */
 :root {
-  --dc-canvas-base: #eff1f6;
-  --dc-canvas-top: #cfdff8;
-  --dc-canvas-bottom: #ceeaea;
+  --dc-canvas-base: #f1efe9;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --dc-canvas-base: #101620;
-    --dc-canvas-top: #263956;
-    --dc-canvas-bottom: #153639;
+  :root:not([data-theme="light"]) {
+    --dc-canvas-base: #242425;
   }
 }
 :root[data-theme="dark"] {
-  --dc-canvas-base: #101620;
-  --dc-canvas-top: #263956;
-  --dc-canvas-bottom: #153639;
+  --dc-canvas-base: #242425;
 }
 
-/* Legacy tools set their body background before loading the shared sheet. */
+/* Eski araçlar sayfa zeminini yerel stillerinde de tanımlar. */
 html body {
   min-height: 100vh;
   min-height: 100svh;
-  background:
-    radial-gradient(ellipse at 17% 8%, var(--dc-canvas-top) 0, transparent 48%),
-    radial-gradient(ellipse at 92% 92%, var(--dc-canvas-bottom) 0, transparent 44%),
-    var(--dc-canvas-base);
-  background-attachment: fixed;
+  background: var(--dc-canvas-base);
 }
 
 /* Harfiyen's editor panels retain their own surfaces over the shared canvas. */

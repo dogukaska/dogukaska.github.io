@@ -1,13 +1,7 @@
 .account-page .account-tool {
-  --ink: light-dark(#172439, #ecf2fc);
-  --mute: light-dark(#50637b, #a8b8cd);
-  --line: light-dark(#50698b36, #b9d6ff30);
-  --glass: light-dark(#ffffff80, #d8e7ff13);
-  --glass-edge: light-dark(#ffffffe6, #d8e7ff3b);
-  --solid: light-dark(#234978, #c1dcff);
-  --solid-ink: light-dark(#fff, #122339);
-  --field-fill: light-dark(#f6faffc9, #0c16269c);
-  --accent: light-dark(#255185, #a8cdff);
+  --account-surface: light-dark(#f9f8f4, #2d2d2e);
+  --field-fill: light-dark(#efede7, #252526);
+  --accent: var(--ink);
   max-width: 524px;
   padding: clamp(18px, 4vw, 34px) 16px 42px;
 }
@@ -22,8 +16,8 @@
   padding: clamp(18px, 6vw, 34px);
   border: 1px solid var(--glass-edge);
   border-radius: clamp(20px, 6vw, 32px);
-  background: linear-gradient(150deg, light-dark(#ffffffd9, #d1e2ff14), transparent 65%), var(--glass);
-  box-shadow: 0 24px 64px light-dark(#334f7622, #0007), inset 0 1px light-dark(#fff, #f0f7ff24);
+  background: var(--account-surface);
+  box-shadow: 0 12px 32px light-dark(#241f1312, #0005);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   backdrop-filter: blur(22px) saturate(135%);
 }
@@ -32,7 +26,7 @@
 .account-emblem {
   display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 14px;
   border: 1px solid var(--glass-edge); border-radius: 15px; color: var(--accent);
-  background: linear-gradient(140deg, var(--glass), #78aeec34);
+  background: var(--field-fill);
 }
 .account-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .account-emblem .account-icon { width: 23px; height: 23px; }
@@ -59,11 +53,10 @@
   border-radius: 12px;
   transform: translateX(calc(var(--segment-position) * 100%));
   transition: transform 260ms cubic-bezier(.2, .8, .25, 1);
-  background: linear-gradient(155deg, light-dark(#ffffffed, #e3efff46), light-dark(#ffffff75, #a8c8ff13));
+  background: var(--account-surface);
   -webkit-backdrop-filter: blur(8px) saturate(135%);
   backdrop-filter: blur(8px) saturate(135%);
-  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px light-dark(#fff, #ecf5ff28),
-    0 2px 7px light-dark(#27426c22, #0005);
+  box-shadow: inset 0 0 0 1px var(--line), 0 2px 5px light-dark(#241f1310, #0005);
   pointer-events: none;
 }
 .account-tool .auth-modes button {
@@ -99,7 +92,7 @@
 .account-avatar {
   width: 50px; height: 50px; display: grid; place-items: center; flex: none; overflow: hidden;
   border: 1px solid var(--glass-edge); border-radius: 50%;
-  background: linear-gradient(140deg, var(--glass), #78aeec40);
+  background: var(--field-fill);
   color: var(--accent); font-weight: 730;
 }
 .account-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -121,7 +114,7 @@
   background: var(--field-fill); color: var(--ink); text-decoration: none;
 }
 .account-apps a:hover { border-color: var(--accent); }
-.account-app-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: #78aeec25; color: var(--accent); }
+.account-app-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--line); color: var(--accent); }
 .account-apps strong, .account-apps small { display: block; }
 .account-apps strong { font-size: .935rem; }
 .account-apps small { color: var(--mute); font-size: .8rem; }
@@ -133,9 +126,9 @@
 .account-tool .dc-user-menu {
   z-index: 80; position: absolute; inset-inline-end: 0; top: calc(100% + 10px);
   margin: 0; width: min(256px, calc(100vw - 32px)); max-height: calc(100dvh - 78px); overflow: auto; gap: 8px; padding: 14px;
-  color: var(--ink); background: light-dark(#f7fafff5, #142134f5);
+  color: var(--ink); background: var(--account-surface);
   border-color: var(--glass-edge); border-radius: 17px;
-  box-shadow: 0 20px 50px light-dark(#25456e30, #0009);
+  box-shadow: 0 12px 32px light-dark(#241f1320, #0007);
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   transform-origin: top right; animation: account-menu-pop .17s ease-out;
 }
