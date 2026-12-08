@@ -34,6 +34,7 @@ for (const slot of document.querySelectorAll("[data-icon]")) slot.innerHTML = ic
 const selfId = "self";
 const draftRecoveryPrefix = "x-notes:draft:";
 const defaultProfile = { id: selfId, name: "Benim notlarım", handle: "ben", bio: "", photo: null, banner: null };
+const cardDateFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short" });
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
 const profileDateFormat = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 const preferredTheme = matchMedia("(prefers-color-scheme: dark)");
@@ -508,12 +509,23 @@ function noteCard(note) {
   const identity = node("div", "note-identity");
   identity.append(identityLink(author));
   const date = node("div", "note-time");
-  const time = node("time", null, dateFormat.format(note.createdAt));
+  const fullDate = dateFormat.format(note.createdAt);
+  const time = node("time", null, cardDateFormat.format(note.createdAt));
   time.dateTime = new Date(note.createdAt).toISOString();
-  date.append(route.view === "thread" && note.id === route.id ? time : threadLink(note, "note-time-link", time));
-  if (note.editedAt) date.append(node("span", "edited-label", "Düzenlendi"));
-  header.append(identity, date);
+  time.title = fullDate;
+  time.setAttribute("aria-label", fullDate);
+  if (route.view === "thread" && note.id === route.id) {
+    date.append(time);
+  } else {
+    const link = threadLink(note, "note-time-link", time);
+    link.setAttribute("aria-label", fullDate + " · Konuşmayı aç");
+    date.append(link);
+  }
+  const separator = node("span", "note-header-dot", "·");
+  separator.setAttribute("aria-hidden", "true");
+  header.append(identity, separator, date);
   body.append(header);
+  if (note.editedAt) body.append(node("span", "edited-label", "Düzenlendi"));
 
   if (note.parentId && notes.has(note.parentId)) {
     const parent = notes.get(note.parentId);
@@ -551,14 +563,15 @@ function noteCard(note) {
   }
 
   const actions = node("div", "note-actions");
-  const reply = iconButton("Yanıtla", "reply", () => openNoteEditor({ parent: note }));
+  const replyCount = descendants(note).filter((child) => !child.deleted).length;
+  const reply = iconButton("Yanıtla · " + replyCount + " yanıt", "reply", () => openNoteEditor({ parent: note }));
   reply.setAttribute("aria-expanded", "false");
   reply.setAttribute("aria-controls", "note-form");
   reply.classList.add("reply-action");
-  reply.append(node("span", null, "Yanıtla"));
+  const count = node("span", null, String(replyCount));
+  count.setAttribute("aria-hidden", "true");
+  reply.append(count);
   actions.append(reply);
-  const visibleReplies = descendants(note).filter((child) => !child.deleted).length;
-  if (visibleReplies) actions.append(button(visibleReplies + " yanıt", "filter", () => openThread(note)));
   actions.append(
     iconButton(note.pinned ? "Sabitlemeyi kaldır" : "Sabitle", "pin", () => toggleNote(note, "pinned"), note.pinned),
     iconButton(note.saved ? "Yer iminden kaldır" : "Yer imine ekle", "bookmark", () => toggleNote(note, "saved"), note.saved),
