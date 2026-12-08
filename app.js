@@ -1,8 +1,8 @@
 import { CATEGORIES } from "./apps.js?v=20261208dirav";
-import { icon } from "./icons.js?v=20261208dirav";
+import { icon } from "./icons.js?v=20261208tooltip";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261208dirav";
 
-import { tooltips } from "./hesap/tooltip.js?v=2";
+import { tooltips } from "./hesap/tooltip.js?v=3";
 import { hasStoredSession, sessionStorageKey } from "./hesap/session.js?v=1";
 
 tooltips();
@@ -49,15 +49,18 @@ function toolRow(app) {
   const glyph = document.createElement("span");
   glyph.className = "icon";
   glyph.innerHTML = icon(app.icon, 21);
-  const details = document.createElement("span");
   const label = document.createElement("span");
   label.className = "label";
   label.textContent = app.name;
-  const description = document.createElement("span");
-  description.className = "description";
-  description.textContent = app.desc;
-  details.append(label, description);
-  link.append(glyph, details);
+  link.append(glyph, label);
+
+  const info = document.createElement("button");
+  info.type = "button";
+  info.className = "tool-info";
+  info.setAttribute("aria-label", app.name + " hakkında");
+  info.dataset.tooltip = app.desc;
+  info.dataset.tooltipToggle = "";
+  info.innerHTML = icon("info", 16);
 
   const pin = document.createElement("button");
   pin.type = "button";
@@ -65,7 +68,7 @@ function toolRow(app) {
   pin.dataset.pin = app.url;
   pin.innerHTML = icon("pin", 16);
   paintPin(pin);
-  row.append(link, pin);
+  row.append(link, info, pin);
   return row;
 }
 

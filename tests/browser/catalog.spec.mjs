@@ -117,6 +117,30 @@ test("Yönetim kategorisi yalnızca Supabase’in onayladığı oturumda açıl�
   await expect(page.getByRole("navigation", { name: "Kategoriler" })).toBeVisible();
 });
 
+test("araç açıklaması bilgi düğmesinden açılır ve yerleşimi bozmaz", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/#belge");
+  const group = page.getByRole("region", { name: "Belge ve Kitap", exact: true });
+  const link = group.getByRole("link", { name: "Belge Tarayıcı", exact: true });
+  const info = group.getByRole("button", { name: "Belge Tarayıcı hakkında" });
+  const bubble = page.getByRole("tooltip");
+  await expect(link).toBeVisible();
+  await expect(bubble).toBeHidden();
+  await info.focus();
+  await expect(bubble).toHaveText(await info.getAttribute("data-tooltip"));
+  await expect(info).toHaveAttribute("aria-describedby", "dc-tooltip");
+  await page.keyboard.press("Escape");
+  await expect(bubble).toBeHidden();
+  await info.click();
+  await expect(bubble).toBeVisible();
+  await info.evaluate(button => button.dataset.tooltip = "Değişen açıklama");
+  await expect(bubble).toHaveText(/Değişen açıklama/);
+  await expect.poll(() => page.locator(".dc-tooltip-outgoing").count()).toBe(0);
+  await info.click();
+  await expect(bubble).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("cam arka plan ana sayfa, araçlar ve X Notes’ta ortaktır", async ({ page }) => {
   for (const path of ["/", "/hesap/", "/foto/", "/pdf-epub/", "/x-notes/"]) {
     await page.goto(path);
@@ -453,9 +477,9 @@ test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili ara�
   await page.goto("/#takip");
   await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Döviz ve Altın Çevirici/ })).toBeVisible();
   await expect(input).toHaveValue("");
-  await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Dirav Bağımsız uygulama/ })).toHaveAttribute("href", "/dirav/");
+  await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: "Dirav", exact: true })).toHaveAttribute("href", "/dirav/");
   await input.fill("dirav");
-  await expect(page.getByRole("link", { name: /Dirav Bağımsız uygulama/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Dirav", exact: true })).toBeVisible();
 });
 
 test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {
