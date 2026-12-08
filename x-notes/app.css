@@ -172,7 +172,11 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; }
 .note-identity small, .note-time { color: var(--muted); font-size: .82rem; }
 .note-time { text-align: right; flex: none; }
 .note-time span { display: block; }
+.note-time-link { text-decoration: none; }
+.note-time-link:hover { text-decoration: underline; }
 .note-text { margin: 5px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5; }
+.note-more { display: inline-block; margin-bottom: 4px; color: var(--accent); font-size: .875rem; text-decoration: none; }
+.note-more:hover { text-decoration: underline; }
 .note-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
 .chip { padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--page); color: var(--soft); font-size: .85rem; overflow-wrap: anywhere; text-align: left; }
 .chip:hover, .chip[aria-pressed="true"] { color: var(--accent); background: var(--active); }

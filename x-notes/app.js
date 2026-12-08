@@ -463,9 +463,38 @@ function noteText(content) {
   return paragraph;
 }
 
+function threadLink(note, className, label) {
+  const link = node("a", className);
+  link.href = "#thread/" + note.id;
+  link.append(label);
+  link.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openThread(note);
+    $("note-" + note.id)?.focus({ preventScroll: true });
+  });
+  return link;
+}
+
+function noteExcerpt(content) {
+  const lines = content.split("\n", 7);
+  const preview = lines.slice(0, 6).join("\n");
+  if (lines.length <= 6 && preview.length <= 480) return content;
+
+  const characters = Array.from(preview);
+  if (characters.length <= 480) return preview.trimEnd();
+  const clipped = characters.slice(0, 480).join("");
+  const lastSpace = clipped.search(/\s+\S*$/u);
+  if (!/\s/u.test(characters[480]) && lastSpace >= 400) {
+    return clipped.slice(0, lastSpace).trimEnd();
+  }
+  return clipped.trimEnd();
+}
+
 function noteCard(note) {
   const article = node("article", "note");
   article.id = "note-" + note.id;
+  article.tabIndex = -1;
   if (note.id === route.id && route.view === "thread") article.classList.add("focused-note");
   if (note.deleted) {
     article.append(node("p", "reply-to", "Bu not silindi."));
@@ -481,7 +510,7 @@ function noteCard(note) {
   const date = node("div", "note-time");
   const time = node("time", null, dateFormat.format(note.createdAt));
   time.dateTime = new Date(note.createdAt).toISOString();
-  date.append(time);
+  date.append(route.view === "thread" && note.id === route.id ? time : threadLink(note, "note-time-link", time));
   if (note.editedAt) date.append(node("span", "edited-label", "Düzenlendi"));
   header.append(identity, date);
   body.append(header);
@@ -493,7 +522,14 @@ function noteCard(note) {
     context.append(button(parentName + " adlı profile yanıt", "identity-link", () => openThread(parent)));
     body.append(context);
   }
-  if (note.content) body.append(noteText(note.content));
+  if (note.content) {
+    const content = route.view === "thread" ? note.content : noteExcerpt(note.content);
+    if (content === note.content) {
+      body.append(noteText(content));
+    } else {
+      body.append(noteText(content + "…"), threadLink(note, "note-more", "Daha fazla göster"));
+    }
+  }
   if (note.images.length) {
     const attachmentList = node("div", "attachments");
     for (const image of note.images) {
