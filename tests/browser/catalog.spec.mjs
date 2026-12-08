@@ -364,7 +364,7 @@ test("katalog ve uygulama girişleri dar ekranda açılır", async ({ page, base
   await expect(page.getByRole("navigation", { name: "Kategoriler" }).getByRole("link").first()).toBeVisible();
   const routes = await links.evaluateAll((all) => all.map((item) => item.getAttribute("href")));
 
-  await page.getByRole("link", { name: "Uygulamalarımız" }).click();
+  await page.getByRole("link", { name: "Diğer Uygulamalar" }).click();
   await expect(page).toHaveURL(/\/uygulamalar\/$/);
   const independent = page.getByRole("list", { name: "Bağımsız uygulamalar" });
   await expect(independent.getByRole("link", { name: /^Dirav/ })).toHaveAttribute("href", "/dirav/");
