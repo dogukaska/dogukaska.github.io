@@ -62,6 +62,61 @@ test("anasayfa hesabım simgesi profil fotoğrafını ve çıkışı izler", asy
   await expect(account.locator("svg")).toBeVisible();
 });
 
+test("Yönetim kategorisi yalnızca Supabase’in onayladığı oturumda açılır", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `
+      export class BackupConflict extends Error {}
+      export const available = async () => false;
+      export const backups = () => ({});
+      const listeners = new Set();
+      let session = { user: { id: "member" } };
+      export const currentSession = async () => session;
+      window.pendingAdminChecks = [];
+      window.switchCatalogUser = id => {
+        session = id && { user: { id } };
+        for (const listener of listeners) listener("SIGNED_IN", session);
+      };
+      export const connect = async () => ({
+        auth: { onAuthStateChange(listener) { listeners.add(listener); } },
+        rpc(name) {
+          if (name !== "dc_is_catalog_admin") throw Error("Yetki denetimi bekleniyordu");
+          return { abortSignal: () => new Promise(resolve => window.pendingAdminChecks.push(resolve)) };
+        },
+      });
+    `,
+  }));
+  await page.goto("/#yonetim");
+  const tile = page.getByRole("link", { name: "Yönetim", exact: true });
+  const category = page.getByRole("region", { name: "Yönetim", exact: true });
+  await expect(tile).toHaveCount(0);
+  await expect(category).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("sb-fipnkknquezczlohssms-auth-token", "{}"));
+  await page.reload();
+  await page.waitForFunction(() => window.pendingAdminChecks?.length === 1);
+  await page.evaluate(() => window.pendingAdminChecks.shift()({ data: false }));
+  await expect(tile).toHaveCount(0);
+
+  await page.evaluate(() => window.switchCatalogUser("admin"));
+  await page.waitForFunction(() => window.pendingAdminChecks.length === 1);
+  await page.evaluate(() => window.pendingAdminChecks.shift()({ data: true }));
+  await expect(category).toBeVisible();
+  await page.locator("#category-back").click();
+  await expect(tile).toBeVisible();
+  await tile.click();
+  await expect(category).toBeVisible();
+
+  await page.evaluate(() => window.switchCatalogUser("admin"));
+  await page.waitForFunction(() => window.pendingAdminChecks.length === 1);
+  await page.evaluate(() => {
+    window.switchCatalogUser(null);
+    window.pendingAdminChecks.shift()({ data: true });
+  });
+  await expect(tile).toHaveCount(0);
+  await expect(category).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Kategoriler" })).toBeVisible();
+});
+
 test("cam arka plan ana sayfa, araçlar ve X Notes’ta ortaktır", async ({ page }) => {
   for (const path of ["/", "/hesap/", "/foto/", "/pdf-epub/", "/x-notes/"]) {
     await page.goto(path);

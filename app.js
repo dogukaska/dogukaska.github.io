@@ -1,6 +1,6 @@
 import { CATEGORIES } from "./apps.js?v=20261208yeni";
 import { icon } from "./icons.js?v=20261208yeni";
-import { setupCatalogSearch } from "./catalog-search.js?v=20261206tools";
+import { setupCatalogSearch } from "./catalog-search.js?v=20261208admin";
 
 import { tooltips } from "./hesap/tooltip.js?v=2";
 import { hasStoredSession, sessionStorageKey } from "./hesap/session.js?v=1";
@@ -12,7 +12,7 @@ const defaultPins = ["/belge/", "/qr/oku/"];
 const apps = new Map(CATEGORIES.flatMap(category => category.apps.map(app => [app.url, app])));
 const categoryIcons = {
   not: "note", "metin-veri": "note", foto: "image", video: "video", belge: "scan", takip: "exchange",
-  kod: "qr", dosya: "file", hesaplama: "calculator", ev: "house", plan: "calendar",
+  kod: "qr", dosya: "file", hesaplama: "calculator", ev: "house", plan: "calendar", yonetim: "lock",
 };
 const catalog = document.getElementById("catalog");
 const picker = document.getElementById("category-picker");
@@ -75,8 +75,7 @@ function renderPins() {
   grid.querySelectorAll("[data-pin]").forEach(paintPin);
 }
 
-for (const category of CATEGORIES) {
-  if (!category.apps.length) continue;
+function addCategory(category) {
   const tile = document.createElement("a");
   tile.className = "category-tile";
   tile.href = "#" + category.id;
@@ -103,8 +102,19 @@ for (const category of CATEGORIES) {
     row.dataset.search = [category.name, app.name, app.desc, app.terms].join(" ");
     list.append(row);
   }
-  section.append(heading, list);
+  section.append(heading);
+  if (category.apps.length) section.append(list);
+  else if (category.emptyText) {
+    const message = document.createElement("p");
+    message.textContent = category.emptyText;
+    section.append(message);
+  }
   grid.append(section);
+  return { tile, section };
+}
+
+for (const category of CATEGORIES) {
+  if (category.apps.length) addCategory(category);
 }
 
 catalog.addEventListener("click", event => {
@@ -127,7 +137,38 @@ window.addEventListener("storage", event => {
 });
 
 renderPins();
-setupCatalogSearch({ catalog, picker, grid });
+const refreshCatalog = setupCatalogSearch({ catalog, picker, grid });
+let adminCategory;
+let adminWatcher;
+
+function showAdminCategory(visible) {
+  if (visible === Boolean(adminCategory)) return;
+  if (visible) {
+    adminCategory = addCategory({ id: "yonetim", name: "Yönetim", apps: [], emptyText: "Henüz yönetim aracı eklenmedi." });
+  } else {
+    adminCategory.tile.remove();
+    adminCategory.section.remove();
+    adminCategory = null;
+  }
+  refreshCatalog();
+}
+
+function watchAdminCategory() {
+  if (!hasStoredSession()) {
+    showAdminCategory(false);
+    return;
+  }
+  if (adminWatcher) return;
+  adminWatcher = import("./hesap/catalog-admin.js?v=1")
+    .then(({ watchCatalogAdmin }) => watchCatalogAdmin(showAdminCategory))
+    .catch(() => { adminWatcher = null; showAdminCategory(false); });
+}
+
+watchAdminCategory();
+window.addEventListener("pageshow", watchAdminCategory);
+window.addEventListener("storage", event => {
+  if (event.key === sessionStorageKey || event.key === null) watchAdminCategory();
+});
 
 
 const accountPortrait = document.getElementById("catalog-account-photo");
