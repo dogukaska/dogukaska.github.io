@@ -254,7 +254,10 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   await signup.getByRole("button", { name: "Üye ol", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("Hesabın hazır. Aynı hesapla X Notes’u ve Dirav’ı kullanabilirsin.");
   await expect(page.locator("#account-details")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Hesaba bağlı uygulamalar" }).getByRole("link", { name: /Dirav/ })).toHaveAttribute("href", "/dirav/");
+  const connectedApps = page.getByRole("navigation", { name: "Hesaba bağlı uygulamalar" }).getByRole("link");
+  await expect(connectedApps).toHaveCount(2);
+  await expect(connectedApps.nth(0)).toHaveAttribute("href", "/x-notes/#profile");
+  await expect(connectedApps.nth(1)).toHaveAttribute("href", "/dirav/");
   expect(await page.evaluate(() => localStorage.getItem("dc:xnotes:sync:fixture"))).toBe("true");
 
   await page.getByRole("button", { name: "Hesap seçenekleri" }).click();
