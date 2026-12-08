@@ -10,7 +10,7 @@
   <link rel="icon" href="./icon.svg?v=4" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest?v=5">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
-  <link rel="stylesheet" href="./app.css?v=14">
+  <link rel="stylesheet" href="./app.css?v=15">
   <link rel="stylesheet" href="/hesap/controls.css?v=2">
   <script src="./app.js?v=16" type="module"></script>
 </head>
@@ -50,7 +50,7 @@
             <button class="icon-button" id="quick-tag" type="button" aria-controls="quick-tags" aria-expanded="false" aria-label="Etiket ekle" title="Etiket ekle"><span data-icon="tag"></span></button>
           </div>
           <select id="quick-category" aria-label="Not kimliği"></select>
-          <button type="submit" class="button primary" id="quick-save" disabled>Kaydet</button>
+          <button type="submit" class="button primary save-button" id="quick-save" disabled>Kaydet</button>
         </div>
         <input id="quick-tags" class="tags-input" aria-label="Etiketler, virgülle ayır" placeholder="Etiketler" maxlength="200" hidden>
       </form>
@@ -131,7 +131,7 @@
         <h2 id="note-dialog-title">Yeni not</h2>
         <button class="editor-link" type="button" data-close>Vazgeç</button>
         <button class="editor-link" type="button" id="show-drafts">Taslaklar</button>
-        <button class="button primary" id="note-save" type="submit" disabled>Kaydet</button>
+        <button class="button primary save-button" id="note-save" type="submit" disabled>Kaydet</button>
       </div>
       <div class="dialog-body editor-body">
         <label class="inline-identity" for="note-category">Kimlik</label><select class="inline-identity" id="note-category"></select>
@@ -216,7 +216,7 @@
         <div class="profile-media"><label for="profile-banner">Kapak görseli</label><input id="profile-banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><button class="button secondary" id="clear-banner" type="button" hidden>Kapağı kaldır</button></div>
         <p class="form-error" id="profile-error" role="alert" hidden></p>
       </div>
-      <div class="dialog-footer"><button class="button secondary" type="button" data-close>Vazgeç</button><button class="button primary" type="submit">Kaydet</button></div>
+      <div class="dialog-footer"><button class="button secondary" type="button" data-close>Vazgeç</button><button class="button primary save-button" type="submit">Kaydet</button></div>
     </form>
   </dialog>
 
