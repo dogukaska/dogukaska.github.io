@@ -1,3 +1,4 @@
+import { glassTabs } from "./glass-tabs.js?v=1";
 import { projectUrl, publishableKey } from "./config.js?v=1";
 import { available, connect, currentSession } from "./cloud.js?v=3";
 import { accountMenu } from "./menu.js?v=2";
@@ -8,6 +9,7 @@ import { watchProfile } from "./profile.js?v=4";
 
 const $ = id => document.getElementById(id);
 const status = message => $("status").textContent = message;
+const selectAuthTab = glassTabs($("auth-modes"));
 const closeLoginPassword = passwordField($("login-password"), $("show-login-password"));
 const resetSignupPassword = passwordField($("signup-password"), $("show-signup-password"));
 const resetNewPassword = passwordField($("new-password"), $("show-new-password"));
@@ -42,8 +44,7 @@ function renderAuth() {
   $("account-emblem").hidden = signedIn;
   $("account-details").hidden = recovering || changingPassword;
   $("set-password").hidden = !recovering && !changingPassword;
-  $("choose-login").setAttribute("aria-pressed", String(view === "login"));
-  $("choose-signup").setAttribute("aria-pressed", String(view === "signup"));
+  selectAuthTab("choose-" + view);
   $("login-submit").disabled = !connected || submitting;
   $("signup-submit").disabled = !connected || submitting || !signupEnabled;
 }

@@ -98,6 +98,36 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   await expect(page.locator("#login")).toBeVisible();
 });
 
+test("cam hesap sekmesi dar ekranda tıklamayı, sürüklemeyi ve klavyeyi destekler", async ({ page }) => {
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "export async function available() { return false; } export const connect = null, currentSession = null, backups = null; export class BackupConflict extends Error {}",
+  }));
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/hesap/");
+  const group = page.getByRole("group", { name: "Hesap işlemi" });
+  const login = group.getByRole("button", { name: "Giriş yap" });
+  const signup = group.getByRole("button", { name: "Üye ol" });
+  await expect(login).toHaveAttribute("aria-pressed", "true");
+  await expectControlLayout(group, "button", 0);
+  await page.locator("#email").fill("cam@example.test");
+  const from = await login.boundingBox();
+  const to = await signup.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(signup).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#signup-email")).toHaveValue("cam@example.test");
+  await expect(group).toHaveCSS("--segment-position", "0");
+  await signup.press("ArrowRight");
+  await expect(login).toHaveAttribute("aria-pressed", "true");
+  await signup.click();
+  await expect(page.locator("#signup")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await group.evaluate(track => getComputedStyle(track, "::before").transitionDuration)).toBe("0s");
+});
+
 test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ page }) => {
   let autoConfirm = false;
   await page.route("**/auth/v1/settings", route => route.fulfill({

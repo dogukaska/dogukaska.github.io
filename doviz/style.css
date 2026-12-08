@@ -38,5 +38,14 @@
 .tool .converter-fields input, .tool .converter-fields select {
   min-width: 0; min-height: 36px; margin-top: 2px; font-size: 1rem;
 }
-.converter-results output { display: block; font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.converter-results output, .converter-results number-flow { display: block; font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #converter-note { margin: 4px 0 0; }
+
+.converter-results output.visual-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

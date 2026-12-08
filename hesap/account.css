@@ -36,11 +36,53 @@
 }
 .account-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .account-emblem .account-icon { width: 23px; height: 23px; }
-.account-tool .auth-modes { background: var(--field-fill); border-radius: 13px; margin-bottom: 20px; }
-.account-tool .auth-modes button { background: transparent; border: 1px solid transparent; }
-.account-tool .auth-modes [aria-pressed="true"] {
-  color: var(--ink); background: light-dark(#fff, #b6d8ff25);
-  border-color: var(--glass-edge); box-shadow: 0 2px 7px light-dark(#27426c22, #0004);
+.account-tool .auth-modes {
+  --segment-position: 1;
+  --segment-inset: 4px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--segment-inset);
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field-fill);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.account-tool .auth-modes::before {
+  content: "";
+  position: absolute;
+  inset: var(--segment-inset) auto var(--segment-inset) var(--segment-inset);
+  width: calc(50% - var(--segment-inset));
+  border-radius: 12px;
+  transform: translateX(calc(var(--segment-position) * 100%));
+  transition: transform 260ms cubic-bezier(.2, .8, .25, 1);
+  background: linear-gradient(155deg, light-dark(#ffffffed, #e3efff46), light-dark(#ffffff75, #a8c8ff13));
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(135%);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 2px light-dark(#fff, #ecf5ff28),
+    0 2px 7px light-dark(#27426c22, #0005);
+  pointer-events: none;
+}
+.account-tool .auth-modes button {
+  position: relative;
+  min-height: 44px;
+  padding-inline: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  color: var(--mute);
+  font-weight: 650;
+}
+.account-tool .auth-modes [aria-pressed="true"] { color: var(--ink); }
+.account-tool .auth-modes[data-dragging]::before { transition: none; }
+@media (max-width: 359px) {
+  .account-tool .auth-modes button { font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-tool .auth-modes::before { transition: none; }
 }
 .account-tool .auth-form { gap: 9px; }
 .account-tool .auth-form input:not([type="checkbox"]):not([type="file"]), .account-tool select {

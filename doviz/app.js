@@ -26,6 +26,8 @@ const amount = document.getElementById("rate-amount");
 const unit = document.getElementById("rate-unit");
 const cost = document.getElementById("rate-cost");
 const value = document.getElementById("rate-value");
+const flows = new Map([cost, value].map(output => [output, output.nextElementSibling]));
+let flowReady = false;
 const converterNote = document.getElementById("converter-note");
 const currencies = new Intl.DisplayNames("tr", { type: "currency" });
 const otherRates = document.getElementById("other-rates");
@@ -69,6 +71,20 @@ if (!gram.last) {
 let connectionState = navigator.onLine ? "connecting" : "unavailable";
 let expiryTimer, savedAt = -Infinity;
 
+function renderTotal(output, total) {
+  const formatted = total === null ? "—" : totalFormat.format(total) + " TL";
+  if (output.value !== formatted) output.value = formatted;
+  const flow = flows.get(output);
+  // Very wide totals need the plain result so the digits can wrap on a phone.
+  const showFlow = flowReady && total !== null && formatted.length <= 14;
+  if (showFlow && flow.value !== total) {
+    flow.animated = !flow.hidden;
+    flow.update(total);
+  }
+  flow.hidden = !showFlow;
+  output.classList.toggle("visual-fallback", showFlow);
+}
+
 function renderConverter() {
   const input = amount.value.trim();
   let quantity = NaN;
@@ -83,8 +99,8 @@ function renderConverter() {
   const costAmount = quantity * quote?.sell;
   const valueAmount = quantity * quote?.buy;
   const canConvert = Number.isFinite(costAmount) && Number.isFinite(valueAmount);
-  cost.value = canConvert ? totalFormat.format(costAmount) + " TL" : "—";
-  value.value = canConvert ? totalFormat.format(valueAmount) + " TL" : "—";
+  renderTotal(cost, canConvert ? costAmount : null);
+  renderTotal(value, canConvert ? valueAmount : null);
   let note = "";
   if (input && !Number.isFinite(quantity)) note = "Geçerli bir miktar gir.";
   else if (input && !quote && connectionState !== "connecting") note = "Hesaplama için fiyat alınamadı.";
@@ -163,3 +179,13 @@ function updateHarem(quotes, state) {
 render();
 window.addEventListener("pagehide", saveHaremPrices);
 watchHarem(updateHarem);
+
+import("./vendor/number-flow-0.6.2.js").then(() => {
+  for (const flow of flows.values()) {
+    flow.locales = totalFormat.resolvedOptions().locale;
+    flow.format = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    flow.numberSuffix = " TL";
+  }
+  flowReady = Boolean(customElements.get("number-flow"));
+  renderConverter();
+}).catch(() => {});
