@@ -109,17 +109,25 @@ svg { display: block; width: 21px; height: 21px; }
 .compose-trigger svg { width: 19px; height: 19px; }
 .composer { --avatar-offset: 44px; padding: 10px 16px 8px; border-bottom: 1px solid var(--border); }
 .composer-top { display: flex; align-items: flex-start; gap: 8px; }
-.composer textarea { width: 100%; min-height: 44px; padding: 3px 2px; border: 0; background: transparent; resize: vertical; line-height: 1.3; }
+.composer textarea {
+  width: 100%; min-width: 0; min-height: 54px; padding: 6px 8px;
+  border: 0; border-radius: 6px; background: transparent; resize: vertical; line-height: 1.3;
+}
+#quick-text:focus-visible, #note-text:focus-visible { outline-offset: -2px; }
 textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; }
-.composer-footer { display: flex; align-items: center; gap: 5px; margin-left: var(--avatar-offset); }
-.tools { display: flex; flex: none; }
+.composer-footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 12px 0 0 var(--avatar-offset);
+}
+.tools { display: flex; flex: none; gap: 4px; }
+#quick-save { flex: none; margin-inline-start: auto; }
 .composer-footer .icon-button svg { width: 18px; height: 18px; }
 #quick-category {
-  min-width: 0; width: min(100%, 180px); height: 36px; margin-right: auto; padding-block: 0;
+  flex: 1 1 120px; min-width: 0; max-width: 180px; height: 36px; padding-block: 0;
   border-color: transparent; background-color: var(--raised); color: var(--soft); text-overflow: ellipsis;
 }
 .tags-input {
-  margin: 5px 0 0 var(--avatar-offset); width: calc(100% - var(--avatar-offset));
+  margin: 8px 0 0 var(--avatar-offset); width: calc(100% - var(--avatar-offset));
   padding: 7px 8px; background: var(--raised); border: 1px solid var(--border); border-radius: 7px;
 }
 .search {
@@ -268,8 +276,8 @@ dialog::backdrop { background: #000000b3; }
 .editor-writing { display: flex; align-items: stretch; gap: 9px; min-width: 0; }
 .editor-writing textarea { min-width: 0; }
 #note-dialog #note-text {
-  border: 0; padding: 7px 0; background: transparent; min-height: 160px;
-  font-size: 1.0625rem; resize: vertical; line-height: 1.45; outline-offset: 0;
+  border: 0; padding: 7px 8px; background: transparent; min-height: 160px;
+  font-size: 1.0625rem; resize: vertical; line-height: 1.45;
 }
 .editor-identities { position: relative; align-self: start; flex: none; }
 .editor-identities summary {
