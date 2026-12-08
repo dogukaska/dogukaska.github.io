@@ -144,6 +144,8 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   const signup = page.locator("#signup");
   await expect(signup.getByRole("button", { name: "Üye ol", exact: true })).toBeDisabled();
   await expect(signup.getByRole("checkbox")).toBeChecked();
+  await expect(signup.getByText(/Dijital Çakı hesabınla ayrı bir birikim uygulaması/)).toBeVisible();
+  await expect(signup.getByRole("link", { name: "Dirav" })).toHaveAttribute("href", "/dirav/");
   await signup.getByLabel("Parola", { exact: true }).fill("Güçlü12!Parola");
   await expect(signup.getByText("Güçlü", { exact: true })).toBeVisible();
   await signup.getByRole("button", { name: "Parolayı göster" }).click();
@@ -250,8 +252,9 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   await signup.getByLabel("E-posta adresi").fill("hesap@example.test");
   await signup.getByLabel("Parola", { exact: true }).fill("Örnek1!parola");
   await signup.getByRole("button", { name: "Üye ol", exact: true }).click();
-  await expect(page.locator("#status")).toHaveText("Hesabın hazır. X Notes’u açabilirsin.");
+  await expect(page.locator("#status")).toHaveText("Hesabın hazır. Aynı hesapla X Notes’u ve Dirav’ı kullanabilirsin.");
   await expect(page.locator("#account-details")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Hesaba bağlı uygulamalar" }).getByRole("link", { name: /Dirav/ })).toHaveAttribute("href", "/dirav/");
   expect(await page.evaluate(() => localStorage.getItem("dc:xnotes:sync:fixture"))).toBe("true");
 
   await page.getByRole("button", { name: "Hesap seçenekleri" }).click();
@@ -361,7 +364,13 @@ test("katalog ve uygulama girişleri dar ekranda açılır", async ({ page, base
   await expect(page.getByRole("navigation", { name: "Kategoriler" }).getByRole("link").first()).toBeVisible();
   const routes = await links.evaluateAll((all) => all.map((item) => item.getAttribute("href")));
 
-  const mobileRoutes = ["/x-notes/", "/doviz/", "/qr/", "/qr/oku/", "/foto/gizle/"];
+  await page.getByRole("link", { name: "Uygulamalarımız" }).click();
+  await expect(page).toHaveURL(/\/uygulamalar\/$/);
+  const independent = page.getByRole("list", { name: "Bağımsız uygulamalar" });
+  await expect(independent.getByRole("link", { name: /^Dirav/ })).toHaveAttribute("href", "/dirav/");
+  await expect(independent.getByRole("link", { name: /^X Notes/ })).toHaveAttribute("href", "/x-notes/");
+
+  const mobileRoutes = ["/uygulamalar/", "/dirav/", "/x-notes/", "/doviz/", "/qr/", "/qr/oku/", "/foto/gizle/"];
   const pages = browserName === "webkit" ? mobileRoutes : [...new Set(routes), "/metin-veri/"];
   for (const route of ["/", ...pages]) {
     await test.step(route, async () => {
@@ -441,6 +450,9 @@ test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili ara�
   await page.goto("/#takip");
   await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Döviz ve Altın Çevirici/ })).toBeVisible();
   await expect(input).toHaveValue("");
+  await expect(page.getByRole("region", { name: "Takip" }).getByRole("link", { name: /Dirav Bağımsız uygulama/ })).toHaveAttribute("href", "/dirav/");
+  await input.fill("dirav");
+  await expect(page.getByRole("link", { name: /Dirav Bağımsız uygulama/ })).toBeVisible();
 });
 
 test("not kaydı sayfa yenilemesinden sonra kalır", async ({ page }) => {

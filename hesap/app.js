@@ -199,7 +199,7 @@ async function start() {
         try { localStorage.setItem("dc:xnotes:sync:" + data.session.user.id, String(backup)); } catch {}
       }
       resetSignupPassword();
-      status(data.session ? "Hesabın hazır. X Notes’u açabilirsin." : "Üyelik oturumu açılamadı. Biraz sonra tekrar dene.");
+      status(data.session ? "Hesabın hazır. Aynı hesapla X Notes’u ve Dirav’ı kullanabilirsin." : "Üyelik oturumu açılamadı. Biraz sonra tekrar dene.");
     } catch { status("Üyelik açılamadı. Biraz sonra tekrar dene."); }
     finally { submitting = false; renderAuth(); }
   });

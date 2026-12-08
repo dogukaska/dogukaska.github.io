@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./controls.css?v=5">
 <link rel="stylesheet" href="./account.css?v=4">
 <script src="/theme.js?v=20261206cam"></script>
-<script type="module" src="./app.js?v=20261208glass"></script>
+<script type="module" src="./app.js?v=20261208dirav"></script>
 </head>
 <body class="account-page">
 <main class="tool account-tool">
@@ -56,6 +56,7 @@
       <button id="choose-login" type="button" aria-controls="login" aria-pressed="true">Giriş yap</button>
     </div>
     <form id="signup" class="auth-form" hidden>
+      <p class="intro">Dijital Çakı hesabınla ayrı bir birikim uygulaması olan <a href="/dirav/">Dirav</a>’a da giriş yapabilirsin.</p>
       <label for="signup-email">E-posta adresi</label>
       <input id="signup-email" type="email" autocomplete="email" required>
       <label for="signup-password">Parola</label>
@@ -115,6 +116,11 @@
           <a href="/x-notes/#profile">
             <span class="account-app-icon"><img src="/x-notes/icon.svg?v=4" width="22" height="22" alt=""></span>
             <span><strong>X Notes</strong><small>Profilini ve notlarını aç</small></span>
+            <svg class="account-icon account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+          </a>
+          <a href="/dirav/">
+            <span class="account-app-icon"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8H6a2 2 0 0 1 0-4h12M4 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1ZM21 12h-4a2 2 0 0 0 0 4h4m-4-2h.01"/></svg></span>
+            <span><strong>Dirav</strong><small>Ayrı uygulama · Birikimlerini aç</small></span>
             <svg class="account-icon account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
           </a>
           <a href="/video/seslendir/">

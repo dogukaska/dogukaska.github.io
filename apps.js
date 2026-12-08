@@ -47,6 +47,7 @@ export const CATEGORIES = [
   ] },
   { id: "takip", name: "Takip", apps: [
     { name: "Döviz ve Altın Çevirici", desc: "Altın, dolar, euro ve sterlin kurlarını gör, TL karşılığını hesapla", terms: "gram altın alış satış avro dolar/tl usd/try euro/tl avro/tl eur/try sterlin/tl gbp/try", url: "/doviz/", icon: "exchange" },
+    { name: "Dirav", desc: "Bağımsız uygulama · Birikim ve kâr/zarar takibi", terms: "birikim tasarruf yatırım portföy gram altın gümüş döviz dolar euro sterlin bulut", url: "/dirav/", icon: "wallet" },
   ] },
   { id: "kod", name: "QR ve Barkod", apps: [
     { name: "QR Kod", desc: "Wi-Fi, IBAN ve kartvizit için QR oluştur", terms: "karekod whatsapp telefon konum bağlantı", url: "/qr/", icon: "qr" },

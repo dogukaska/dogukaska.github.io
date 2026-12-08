@@ -4,6 +4,8 @@ Fotoğraf, video, belge, kitap ve QR araçlarını bir araya getiren, tarayıcı
 
 [Dijital Çakı’yı aç](https://dogukaska.github.io/)
 
+[Uygulamalarımız](https://dogukaska.github.io/uygulamalar/) bölümünde Dirav ve X Notes ayrı sayfalarda açılır. İkisinde de Dijital Çakı hesabını kullanabilirsin.
+
 Dijital Çakı’nın ana sayfası ve araç kataloğu Claude ve OpenAI Codex’in katkılarıyla geliştirildi, ortak tarayıcı testleri OpenAI Codex desteğiyle eklendi.
 
 Kataloğun iki sütunlu görünümü ve açılır araç listeleri OpenAI Codex desteğiyle geliştirildi ve test edildi.

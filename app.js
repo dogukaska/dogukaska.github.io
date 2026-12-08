@@ -1,6 +1,6 @@
-import { CATEGORIES } from "./apps.js?v=20261208yeni";
-import { icon } from "./icons.js?v=20261208yeni";
-import { setupCatalogSearch } from "./catalog-search.js?v=20261208admin";
+import { CATEGORIES } from "./apps.js?v=20261208dirav";
+import { icon } from "./icons.js?v=20261208dirav";
+import { setupCatalogSearch } from "./catalog-search.js?v=20261208dirav";
 
 import { tooltips } from "./hesap/tooltip.js?v=2";
 import { hasStoredSession, sessionStorageKey } from "./hesap/session.js?v=1";

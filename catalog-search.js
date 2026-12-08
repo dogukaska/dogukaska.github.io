@@ -44,7 +44,7 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   const plainClick = event => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
 
   picker.addEventListener("click", event => {
-    const tile = event.target.closest(".category-tile");
+    const tile = event.target.closest(".category-tile[href^='#']");
     if (!tile || !plainClick(event)) return;
     event.preventDefault();
     history.pushState(null, "", tile.hash);
