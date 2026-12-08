@@ -1,25 +1,18 @@
 # Dijital Çakı
 
-Fotoğraf, video, belge, kitap ve QR araçlarını bir araya getiren, tarayıcıda çalışan araç merkezi.
+Fotoğraf, video, belge, not, hesaplama ve günlük işler için tarayıcıda çalışan araç kataloğu. [Dijital Çakı’yı aç](https://dogukaska.github.io/)
 
-[Dijital Çakı’yı aç](https://dogukaska.github.io/)
+Bir kategori seç veya araç adını ara. Sık kullandığın araçları sabitle. Açık ve koyu tema arasında geçiş yapabilirsin. Araçlar ortak cam arka planı kullanır.
 
-Dijital Çakı’nın ana sayfası ve araç kataloğu Claude ve OpenAI Codex’in katkılarıyla geliştirildi, ortak tarayıcı testleri OpenAI Codex desteğiyle eklendi.
+## Hesabım
 
-Kataloğun iki sütunlu görünümü ve açılır araç listeleri OpenAI Codex desteğiyle geliştirildi ve test edildi.
+E-posta adresi ve parolayla üye olabilir veya giriş yapabilirsin. Üyelikte doğrulama e-postası beklenmez. Profil fotoğrafın ana sayfadaki hesap simgesinde ve X Notes profilinde görünür. Görünen adını ve fotoğrafını Hesabım’dan güncelleyebilirsin. [Hesabım](https://dogukaska.github.io/hesap/)
 
-Ev araçlarının kataloğa eklenmesi, Tarif Kartı bağlantısının taşınması ve tarayıcı testleri OpenAI Codex desteğiyle yapıldı.
+Araçların çoğu işlemleri tarayıcıda yapar. Üyeliksiz kullanımda X Notes kayıtların bu tarayıcıda saklanır. Hesabına kaydettiğin profil, isteğe bağlı X Notes yedeği ve kayıtlı ses örneği bulutta saklanır. [X Notes’u aç](https://dogukaska.github.io/x-notes/)
 
-Döviz ve Altın Çevirici’nin Harem Altın canlı yayın bağlantısı, yükleme durumu ve tarayıcı testleri OpenAI Codex desteğiyle geliştirildi.
+Dosya Paylaşımı’nda tarayıcıda şifrelenen dosyalar geçici olarak dış paylaşım hizmetine gönderilir. [Dosya Paylaşımı’nı aç](https://dogukaska.github.io/foto/paylas/)
 
-Dosya Paylaşımı aracının katalog ve tarayıcı testleri OpenAI Codex desteğiyle güncellendi.
+## Diğer araçlar
 
-[Hesaplama kategorisinin](https://dogukaska.github.io/hesapkitap/) [kaynak kodu ve hesaplama testleri](https://github.com/dogukaska/hesapkitap) OpenAI Codex desteğiyle kendi deposuna taşındı.
-
-Katalogdaki araçların ekran genişliklerine göre form yerleşimi kontrolleri OpenAI Codex desteğiyle eklendi.
-
-Kargo Desisi, TV ve Monitör Ölçüsü, Fotoğraf Baskı Boyutu, Metrekare ve Malzeme Adedi ile İş Günü Hesabı katalog ve tarayıcı denetimleri OpenAI Codex desteğiyle eklendi.
-
-Fotoğraf Bilgilerini Temizle, Fotoğrafları Birleştir, PDF’yi Görsele Çevir, ZIP Oluştur, CSV ↔ Excel ve Video Düzenle araçları ile katalog bağlantıları OpenAI Codex desteğiyle eklendi ve test edildi.
-
-X Notes yedekleri ve Metni Seslendir’deki **Benim sesim** seçeneği için [hesap kurulumu](supabase/README.md).
+- **Döviz ve Altın Çevirici** Harem Altın’dan gram altın ve 16 döviz kurunun alış ve satış fiyatlarını gösterir. Gram altın, dolar, euro ve sterlin için alış ve satış tutarının TL karşılığını hesaplar. Kurun güncelleme zamanını gösterir. Bağlantı kesilirse varsa son alınan fiyatı ve durum bilgisini gösterir. [Döviz ve Altın Çevirici](https://dogukaska.github.io/doviz/)
+- **Dosya Sıkıştırıcı** dosyalarını tarayıcıda işler. PDF, PNG, DOCX, XLSX, PPTX ve EPUB dosyalarını kendi biçiminde kayıpsız küçültebilirsin. Dosyalarını ZIP veya TAR.XZ arşivi olarak da indirebilirsin. Küçülme kaynak dosyaya bağlıdır. [Dosya Sıkıştırıcı](https://dogukaska.github.io/dosya/sikistir/)
