@@ -175,7 +175,7 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   const signup = page.locator("#signup");
   await expect(signup.getByRole("button", { name: "Üye ol", exact: true })).toBeDisabled();
   await expect(signup.getByRole("checkbox")).toBeChecked();
-  await expect(signup.getByText(/Dijital Çakı hesabınla ayrı bir birikim uygulaması/)).toBeVisible();
+  await expect(signup.getByText("Dijital Çakı hesabınla Dirav’a da giriş yapabilirsin.")).toBeVisible();
   await expect(signup.getByRole("link", { name: "Dirav" })).toHaveAttribute("href", "/dirav/");
   await signup.getByLabel("Parola", { exact: true }).fill("Güçlü12!Parola");
   await expect(signup.getByText("Güçlü", { exact: true })).toBeVisible();
@@ -289,6 +289,7 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   await expect(connectedApps).toHaveCount(2);
   await expect(connectedApps.nth(0)).toHaveAttribute("href", "/x-notes/#profile");
   await expect(connectedApps.nth(1)).toHaveAttribute("href", "/dirav/");
+  await expect(connectedApps.nth(1).locator("small")).toHaveText("Birikimlerini aç");
   expect(await page.evaluate(() => localStorage.getItem("dc:xnotes:sync:fixture"))).toBe("true");
 
   await page.getByRole("button", { name: "Hesap seçenekleri" }).click();
