@@ -7,7 +7,6 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   const input = document.getElementById("tool-search");
   const back = document.getElementById("category-back");
   const empty = document.getElementById("no-tools");
-  const groups = [...grid.querySelectorAll(".category")];
   let categoryHash = location.hash;
 
   function render() {
@@ -19,6 +18,7 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
     const merge = mergeQueries.has(text.replace(/^pdf['’]leri\b/, "pdfleri"));
     const query = text.replace(/\bkare kod\b/g, "karekod").split(" ");
     const searching = Boolean(text);
+    const groups = [...grid.querySelectorAll(".category")];
     const selected = groups.find(group => "#" + group.id === categoryHash);
     catalog.classList.toggle("catalog-searching", searching);
     picker.hidden = searching || Boolean(selected);
@@ -72,4 +72,5 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   window.addEventListener("hashchange", render);
   window.addEventListener("popstate", render);
   render();
+  return render;
 }
