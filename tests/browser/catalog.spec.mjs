@@ -98,7 +98,7 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   await expect(page.locator("#login")).toBeVisible();
 });
 
-test("cam hesap sekmesi dar ekranda tıklamayı, sürüklemeyi ve klavyeyi destekler", async ({ page }) => {
+test("cam hesap sekmesi dar ekranda tıklamayı, sürüklemeyi ve klavyeyi destekler", async ({ page, browserName }) => {
   await page.route("**/hesap/cloud.js?*", route => route.fulfill({
     contentType: "text/javascript",
     body: "export async function available() { return false; } export const connect = null, currentSession = null, backups = null; export class BackupConflict extends Error {}",
@@ -124,6 +124,22 @@ test("cam hesap sekmesi dar ekranda tıklamayı, sürüklemeyi ve klavyeyi deste
   await expect(login).toHaveAttribute("aria-pressed", "true");
   await signup.click();
   await expect(page.locator("#signup")).toBeVisible();
+
+  if (browserName === "chromium") {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+    const start = to.x + to.width / 2;
+    const end = from.x + from.width / 2;
+    const y = to.y + to.height / 2;
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: start, y }] });
+    for (let step = 1; step <= 8; step++) {
+      const x = start + (end - start) * step / 8;
+      await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(login).toHaveAttribute("aria-pressed", "true");
+    await session.detach();
+  }
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await group.evaluate(track => getComputedStyle(track, "::before").transitionDuration)).toBe("0s");
 });

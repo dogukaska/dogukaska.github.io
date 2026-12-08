@@ -58,7 +58,9 @@ export function glassTabs(track) {
 
   track.addEventListener("pointerup", finish);
   track.addEventListener("pointercancel", finish);
-  track.addEventListener("lostpointercapture", finish);
+  track.addEventListener("lostpointercapture", event => {
+    if (event.target === track) finish(event);
+  });
   track.addEventListener("pointerleave", event => { if (!gesture?.dragging) finish(event); });
   return select;
 }
