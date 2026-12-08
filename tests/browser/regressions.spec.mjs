@@ -59,7 +59,7 @@ test("WAV ve MP3 kısa stereo farkını korur", async ({ page }) => {
 });
 
 test("ince görsel küçültülür ve bitmap hatasından sonra yine açılır", async ({ page }) => {
-  await page.goto("/foto/hedef-boyut/");
+  await page.goto("/foto/");
   const sizes = await page.evaluate(async () => {
     const { fitCanvas, decode } = await import("/foto/lib/image.js");
     const strip = document.createElement("canvas");

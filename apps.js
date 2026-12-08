@@ -1,4 +1,4 @@
-import { CALCULATORS } from "./hesapkitap/catalog.js?v=3";
+import { CALCULATORS } from "./hesapkitap/catalog.js?v=4";
 
 // Yeni bir bağımsız aracı ilgili kategoriye ekle. icon, icons.js içindeki simge adı.
 export const CATEGORIES = [
@@ -8,7 +8,7 @@ export const CATEGORIES = [
   { id: "foto", name: "Fotoğraf", apps: [
     { name: "Foto Araçları", desc: "Arka plan sil, dönüştür, sıkıştır", terms: "heic jpg jpeg png webp avif resim format arka plan", url: "/foto/", icon: "image" },
     { name: "Görsel Gizle", desc: "Yüzleri ve özel bilgileri gizle", terms: "mozaik sansür fotoğraf karart ekran görüntüsü telefon numarası iban adres plaka tc kimlik e-posta", url: "/foto/gizle/", icon: "image" },
-    { name: "Hedef Boyuta Küçült", desc: "KB sınırına indir", terms: "fotoğraf sıkıştır dosya boyutu kb mb", url: "/foto/hedef-boyut/", icon: "image" },
+    { name: "Fotoğraf Sıkıştır", desc: "Kalite seç veya KB sınırına indir", terms: "fotoğraf sıkıştır küçült dosya boyutu kb mb hedef boyut toplu jpg webp avif", url: "/foto/?kb=500#sikistir", icon: "image" },
     { name: "Görsele Filigran", desc: "Metin veya logo ekle", terms: "jpg png gif filigran damga", url: "/foto/studyo/?arac=filigran", icon: "image" },
     { name: "Fotoğraf Baskı Boyutu", desc: "Piksel ve santimetre arasında hesapla", terms: "baskı fotoğraf ölçü ppi dpi piksel çözünürlük", url: "/foto/baski-boyutu/", icon: "image" },
     { name: "Fotoğraf Bilgilerini Temizle", desc: "Konum ve cihaz bilgilerini gör veya sil", terms: "exif xmp metadata gps çekim tarihi gizlilik jpg jpeg üstveri", url: "/foto/bilgileri-temizle/", icon: "image" },
@@ -21,8 +21,9 @@ export const CATEGORIES = [
     { name: "Ses Kırp", desc: "Bir bölümü seç ve MP3 veya WAV indir", terms: "ses kes ses düzenle", url: "/video/ses-kirp/", icon: "scissors" },
     { name: "Metni Seslendir", desc: "Hazır sesle veya ses örneğinle Türkçe metin okut", terms: "tts yapay zeka ses klonlama ses dönüştürme tonlama wav", url: "/video/seslendir/", icon: "waveform" },
     { name: "Sesi Yazıya Çevir", desc: "Türkçe konuşmayı metne çevir", terms: "sesli mesaj konuşma deşifre transkripsiyon mp3 m4a wav mp4 mov webm mkv avi", url: "/video/ses-yaziya/", icon: "file" },
-    { name: "Harfiyen", desc: "Türkçe yazıya döküm ve video altyazısı", terms: "otomatik altyazı srt vtt türkçe transkript zaman kodu karaoke harfiyen", url: "/video/harfiyen/", icon: "video" },
+    { name: "Harfiyen", desc: "Türkçe yazıya döküm ve video altyazısı", terms: "otomatik altyazı srt vtt türkçe transkript zaman kodu karaoke harfiyen videoya altyazı ekle göm yaz", url: "/video/harfiyen/", icon: "video" },
     { name: "Video Düzenle", desc: "Videoyu kırp, sessize al veya MP4 yap", terms: "video kes kırp sessiz sesi kaldır mov mp4 iphone dönüştür", url: "/video/duzenle/", icon: "video" },
+    { name: "Videoyu Küçült", desc: "WhatsApp ve e-posta için MB sınırına indir", terms: "video sıkıştır boyut küçült mb whatsapp gmail e-posta gönder mp4", url: "/video/duzenle/?boyut=16", icon: "video" },
     { name: "Videodan Kare Al", desc: "Seçtiğin anı veya zaman damgalı kare özetini indir", terms: "ekran görüntüsü küçük resim temas sayfası storyboard video önizleme png jpg", url: "/video/kare/", icon: "video" },
   ] },
   { id: "belge", name: "Belge ve Kitap", apps: [
@@ -38,6 +39,7 @@ export const CATEGORIES = [
     { name: "PDF Filigran", desc: "Metin veya logo ekle", terms: "pdf filigran metin görsel şeffaflık", url: "/belge/pdf-araclari/?arac=filigran", icon: "file" },
     { name: "PDF İmzala", desc: "İmzanı çiz ve ekle", terms: "pdf imza belge çiz", url: "/belge/pdf-araclari/?arac=imza", icon: "file" },
     { name: "PDF Ayır", desc: "Aralığa veya sayfa sayısına göre böl", terms: "pdf böl ayıkla sayfa aralığı zip", url: "/belge/pdf-araclari/?arac=ayir", icon: "scissors" },
+    { name: "PDF Şifre Koy veya Kaldır", desc: "Parola ekle ya da bildiğin parolayı kaldır", terms: "pdf şifre parola kilitle şifrele şifresiz ekstre banka aes", url: "/belge/pdf-sifre/", icon: "lock" },
     { name: "PDF Birleştir", desc: "PDF’leri sıralayıp birleştir", terms: "pdf birleştir sayfa düzenle", url: "/belge/pdf/?arac=birlestir", icon: "file" },
     { name: "PDF’yi Görsele Çevir", desc: "Sayfaları JPG veya PNG olarak indir", terms: "pdf to image jpg png jpeg resim görsel zip dışa aktar sayfa", url: "/belge/gorsele-cevir/", icon: "image" },
     { name: "PDF’den Metin Çıkar", desc: "Seçtiğin sayfaların yazısını TXT olarak al", terms: "pdf yazı kopyala metin ayıkla sayfa aralığı", url: "/belge/pdf-araclari/?arac=metin", icon: "file" },
@@ -57,6 +59,7 @@ export const CATEGORIES = [
     { name: "Dosya Sıkıştırıcı", desc: "Dosyaları kendi biçiminde veya arşiv olarak kayıpsız sıkıştır", terms: "dosya küçült sıkıştırma zip tar xz lzma arşiv kayıpsız pdf png word excel powerpoint epub", url: "/dosya/sikistir/", icon: "file" },
     { name: "Toplu Dosya Adlandır", desc: "Dosyaları sırayla adlandır ve ZIP indir", terms: "dosya adı değiştir yeniden adlandırma önek numara toplu zip", url: "/dosya/toplu-adlandir/", icon: "file" },
     { name: "ZIP Oluştur", desc: "Dosyaları tek arşive topla", terms: "zip sıkıştır paketle arşiv dosyalar arşivleme", url: "/dosya/zip-olustur/", icon: "file" },
+    { name: "Dosyayı Şifrele", desc: "Dosyaları parolalı ZIP’e kilitle veya aç", terms: "şifrele parola kilitle gizli zip aes güvenli dosya koruma", url: "/dosya/sifrele/", icon: "lock" },
     { name: "Kopya Dosyaları Bul", desc: "Aynı içerikli dosyaları ve kapladıkları alanı gör", terms: "yinelenen mükerrer kopya dosya klasör karşılaştır disk boyut büyük dosyalar", url: "/dosya/kopya-bul/", icon: "file" },
     { name: "CSV ↔ Excel", desc: "CSV ve XLSX arasında dönüştür", terms: "excel xlsx csv semicolon noktalı virgül tablo", url: "/metin-veri/excel/", icon: "file" },
   ] },
@@ -68,6 +71,8 @@ export const CATEGORIES = [
     { name: "JSON Doğrula ve Biçimlendir", desc: "Veriyi denetle, girintile veya tek satıra indir", terms: "json format düzenle geçerli geliştirici sıkıştır minify", url: "/metin-veri/?arac=json", icon: "file" },
     { name: "Bağlantıyı Temizle", desc: "Paylaşmadan önce takip etiketlerini kaldır", terms: "utm url link takip gizlilik paylaşım sosyal medya", url: "/metin-veri/?arac=baglanti", icon: "note" },
     { name: "İki Metni Karşılaştır", desc: "Metinler arasındaki farkları gör", terms: "diff sürüm belge karşılaştırma değişiklik", url: "/metin-veri/?arac=diff", icon: "note" },
+    { name: "Şifre Oluşturucu", desc: "Güçlü ve akılda kalır şifre üret", terms: "parola şifre üret rastgele güvenli pin generator", url: "/metin-veri/sifre/", icon: "lock" },
+    { name: "Kura ve Çekiliş", desc: "Listeden rastgele kazanan seç", terms: "çekiliş kura instagram kazanan rastgele isim seçici yedek", url: "/metin-veri/kura/", icon: "dice" },
   ] },
   { id: "hesaplama", name: "Hesaplama", apps: CALCULATORS.map(({ id, ...app }) => ({
     ...app, url: "/hesapkitap/?arac=" + id,

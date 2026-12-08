@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efede8">
+<title>Dosyayı Şifrele · Dijital Çakı</title>
+<link rel="icon" href="/icons/dijital-caki.svg">
+<link rel="stylesheet" href="/tool.css?v=20261126d">
+<link rel="stylesheet" href="/gunluk/style.css?v=1">
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="/theme.js?v=20261126c"></script>
+<script src="/file-drop.js?v=1" defer></script>
+<script src="./vendor/zip-native.min.js" defer></script>
+<script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+<main class="tool daily lock-tool">
+<header>
+  <a class="back" href="/#dosya">Uygulamalar</a>
+  <h1>Dosyayı Şifrele</h1>
+  <p class="intro">Dosyaları parolalı bir ZIP içine kilitle ya da kilitli ZIP’i aç. Dosyaların hiçbir yere gönderilmez.</p>
+</header>
+<section class="panel">
+  <div class="row" role="group" aria-label="İşlem">
+    <button type="button" data-mode="lock" aria-pressed="true">Kilitle</button>
+    <button type="button" data-mode="unlock" aria-pressed="false">Kilidi aç</button>
+  </div>
+
+  <form id="lock-form">
+    <label for="lock-files">Kilitlenecek dosyalar</label>
+    <input id="lock-files" type="file" multiple>
+    <ul id="lock-list" class="clean" aria-label="Seçilen dosyalar"></ul>
+    <div class="fields">
+      <label for="pw1">Parola<input id="pw1" type="password" autocomplete="new-password" minlength="6" maxlength="200"></label>
+      <label for="pw2">Parolayı tekrar yaz<input id="pw2" type="password" autocomplete="new-password" maxlength="200"></label>
+    </div>
+    <label class="opt"><input id="show1" type="checkbox"> Parolayı göster</label>
+    <p class="muted">Parolayı unutursan dosyalar açılamaz; kurtarma yolu yoktur. Güçlü bir parola için <a href="/metin-veri/sifre/">Şifre Oluşturucu</a>’yu kullanabilirsin.</p>
+    <label for="lock-name">Dosya adı<input id="lock-name" maxlength="120" placeholder="sifreli.zip" autocomplete="off"></label>
+    <button id="lock-run" class="primary" type="submit" disabled>Kilitle ve indir</button>
+  </form>
+
+  <form id="unlock-form" hidden>
+    <label for="unlock-file">Kilitli ZIP dosyası</label>
+    <input id="unlock-file" type="file" accept=".zip,application/zip">
+    <label for="pw3">Parola<input id="pw3" type="password" autocomplete="current-password" maxlength="200"></label>
+    <label class="opt"><input id="show3" type="checkbox"> Parolayı göster</label>
+    <button id="unlock-run" class="primary" type="submit" disabled>Kilidi aç</button>
+    <ul id="unlock-list" class="clean" aria-label="Arşivdeki dosyalar"></ul>
+  </form>
+
+  <progress id="progress" max="100" value="0" aria-label="İlerleme" hidden></progress>
+  <p id="status" role="status"></p>
+  <p class="muted">Kilitli dosya AES-256 şifreli standart bir ZIP’tir: bilgisayarda 7-Zip veya WinRAR ile, telefonda bu araçla açılır.</p>
+</section>
+</main>
+</body>
+</html>

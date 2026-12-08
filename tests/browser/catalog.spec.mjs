@@ -370,14 +370,14 @@ test("sabitlenen araç kalır ve kategori bağlantıları yalnızca seçili ara�
   await expect(page.getByRole("button", { name: /^(Dönüştür|Düzenle|Hesapla|Paylaş)$/ })).toHaveCount(0);
   const photo = await openCategory(page, "Fotoğraf");
   await expect(page).toHaveURL(/\/#foto$/);
-  await expect(photo.getByRole("link", { name: /Hedef Boyuta Küçült/ })).toBeVisible();
+  await expect(photo.getByRole("link", { name: /Fotoğraf Sıkıştır/ })).toBeVisible();
   await expect(page.locator("#grid #video")).toBeHidden();
-  await photo.getByRole("button", { name: "Hedef Boyuta Küçült aracını sabitle" }).click();
-  await expect(pinned.getByRole("link", { name: "Hedef Boyuta Küçült", exact: true })).toBeVisible();
+  await photo.getByRole("button", { name: "Fotoğraf Sıkıştır aracını sabitle" }).click();
+  await expect(pinned.getByRole("link", { name: "Fotoğraf Sıkıştır", exact: true })).toBeVisible();
   await page.reload();
-  await expect(pinned.getByRole("link", { name: "Hedef Boyuta Küçült", exact: true })).toBeVisible();
-  await pinned.getByRole("button", { name: "Hedef Boyuta Küçült sabitlemesini kaldır" }).click();
-  await expect(photo.getByRole("button", { name: "Hedef Boyuta Küçült aracını sabitle" })).toHaveAttribute("aria-pressed", "false");
+  await expect(pinned.getByRole("link", { name: "Fotoğraf Sıkıştır", exact: true })).toBeVisible();
+  await pinned.getByRole("button", { name: "Fotoğraf Sıkıştır sabitlemesini kaldır" }).click();
+  await expect(photo.getByRole("button", { name: "Fotoğraf Sıkıştır aracını sabitle" })).toHaveAttribute("aria-pressed", "false");
   await page.locator("#category-back").click();
   await expect(page.getByRole("navigation", { name: "Kategoriler" })).toBeVisible();
   await expect(page.locator("#grid")).toBeHidden();
@@ -406,7 +406,7 @@ test("kategori tüm araçları sırasıyla gösterir ve arama diğer kategoriler
   await page.goto("/");
   const category = await openCategory(page, "Belge ve Kitap");
   const tools = category.getByRole("link");
-  await expect(tools).toHaveCount(16);
+  await expect(tools).toHaveCount(17);
   await expect(tools.first()).toHaveAccessibleName(/Belge Tarayıcı/);
   await expect(tools.last()).toHaveAccessibleName(/PDF Baskı Düzeni/);
   const list = category.getByRole("list");
@@ -418,7 +418,7 @@ test("kategori tüm araçları sırasıyla gösterir ve arama diğer kategoriler
   await expect(category.getByRole("link", { name: /PDF Filigran/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Görsele Filigran/ })).toBeVisible();
   await input.fill("");
-  await expect(tools).toHaveCount(16);
+  await expect(tools).toHaveCount(17);
 });
 
 test("Dosya Paylaşımı ve Arşiv Açıcı katalogda açılır", async ({ page }) => {
@@ -519,13 +519,13 @@ test("Farklı dosya türleri orijinal baytlarla paylaşılır ve ZIP olarak indi
 test("Hesaplama kategorisi tüm araçları açar ve arama listeyi süzer", async ({ page }) => {
   await page.goto("/");
   const category = await openCategory(page, "Hesaplama");
-  await expect(category.getByRole("link")).toHaveCount(19);
+  await expect(category.getByRole("link")).toHaveCount(20);
   await page.getByRole("searchbox", { name: "Araç ara" }).fill("yakit");
   await category.getByRole("link", { name: /Yakıt Maliyeti/ }).click();
   await expect(page.getByRole("heading", { name: "Yakıt Maliyeti" })).toBeVisible();
   await page.getByRole("link", { name: "Uygulamalar" }).click();
   await expect(page).toHaveURL(/#hesaplama$/);
-  await expect(page.getByRole("region", { name: "Hesaplama", exact: true }).getByRole("link")).toHaveCount(19);
+  await expect(page.getByRole("region", { name: "Hesaplama", exact: true }).getByRole("link")).toHaveCount(20);
 });
 
 test("katalog araması kur çiftlerini ve barkod araçlarını doğru bulur", async ({ page }) => {

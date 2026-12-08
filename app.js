@@ -1,5 +1,5 @@
-import { CATEGORIES } from "./apps.js?v=20261207gizle";
-import { icon } from "./icons.js?v=20261204tools2";
+import { CATEGORIES } from "./apps.js?v=20261208yeni";
+import { icon } from "./icons.js?v=20261208yeni";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261206tools";
 
 import { tooltips } from "./hesap/tooltip.js?v=2";
@@ -24,7 +24,9 @@ let pins = loadPins();
 function loadPins() {
   try {
     const saved = JSON.parse(localStorage.getItem(pinKey));
-    if (Array.isArray(saved)) return [...new Set(saved.filter(url => apps.has(url)))];
+    // adresi değişen araçların sabitlemesi korunur
+    const moved = { "/foto/hedef-boyut/": "/foto/?kb=500#sikistir" };
+    if (Array.isArray(saved)) return [...new Set(saved.map(url => moved[url] ?? url).filter(url => apps.has(url)))];
   } catch {}
   return [...defaultPins];
 }

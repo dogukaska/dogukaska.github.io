@@ -1,0 +1,6 @@
+.lock-tool form { display: grid; gap: 10px; }
+.lock-tool form[hidden] { display: none; }
+.lock-tool .opt { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
+.lock-tool .opt input { width: auto; margin: 0; accent-color: var(--ink); }
+.lock-tool .clean:empty { display: none; }
+.lock-tool .muted a { color: inherit; }
