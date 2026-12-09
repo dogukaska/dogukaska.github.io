@@ -33,15 +33,17 @@ for (const [width, colorScheme] of [[320, "light"], [393, "dark"], [430, "dark"]
           const footer = document.querySelector(".catalog-footer-content");
           if (footer) {
             const note = footer.querySelector("p");
-            const link = footer.querySelector("a");
-            const text = document.createRange();
-            text.selectNodeContents(note);
-            const textBoxes = text.getClientRects();
+            const links = footer.querySelector(".dc-footer-links");
             const noteBox = note.getBoundingClientRect();
-            const linkBox = link.getBoundingClientRect();
-            if (textBoxes.length !== 1 || Math.abs(noteBox.top - linkBox.top) > 1
-              || linkBox.left - noteBox.right < 6 || linkBox.right > footer.getBoundingClientRect().right + 1) {
-              issues.push("Alt bilgi metni ve GitHub bağlantısı tek satıra sığmıyor");
+            const linkBox = links.getBoundingClientRect();
+            const right = footer.getBoundingClientRect().right;
+            const gap = Math.max(linkBox.left - noteBox.right, linkBox.top - noteBox.bottom);
+            if (noteBox.right > right + 1 || linkBox.right > right + 1 || gap < 5) {
+              issues.push("Alt bilgi metni ve bağlantıları çakışıyor veya taşıyor");
+            }
+            const linkRows = [...links.querySelectorAll("a")].map(a => a.getBoundingClientRect());
+            if (linkRows.length !== 3 || linkRows.some(box => Math.abs(box.top - linkRows[0].top) > 1)) {
+              issues.push("Alt bilgi bağlantıları tek satıra sığmıyor");
             }
           }
           const visible = Array.from(document.querySelectorAll("input, select, textarea, button, [role=button]"))
