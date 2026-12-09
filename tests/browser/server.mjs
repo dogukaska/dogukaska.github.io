@@ -3,7 +3,9 @@ import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 
-const applications = new Set(["belge", "dirav", "ev", "foto", "metin-veri", "pdf-epub", "plan", "qr", "video"]);
+import applicationNames from "./applications.json" with { type: "json" };
+
+const applications = new Set(applicationNames);
 const appsRoot = resolve(process.env.DK_APPS_ROOT || "..");
 const hub = resolve(".");
 const mime = {

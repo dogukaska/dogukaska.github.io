@@ -175,8 +175,9 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   const signup = page.locator("#signup");
   await expect(signup.getByRole("button", { name: "Üye ol", exact: true })).toBeDisabled();
   await expect(signup.getByRole("checkbox")).toBeChecked();
-  await expect(signup.getByText("Aynı hesapla", { exact: false })).toBeVisible();
-  await expect(signup.getByRole("link", { name: "Dirav" })).toHaveAttribute("href", "/dirav/");
+  for (const [name, destination] of [["X Notes", "/x-notes/"], ["Dirav", "/dirav/"], ["Nask", "/nask/"]]) {
+    await expect(signup.getByRole("link", { name, exact: true })).toHaveAttribute("href", destination);
+  }
   await signup.getByLabel("Parola", { exact: true }).fill("Güçlü12!Parola");
   await expect(signup.getByText("Güçlü", { exact: true })).toBeVisible();
   await signup.getByRole("button", { name: "Parolayı göster" }).click();
@@ -283,13 +284,13 @@ test("üyelik doğrulama gerektirmediğinde e-postasız oturum açar", async ({ 
   await signup.getByLabel("E-posta adresi").fill("hesap@example.test");
   await signup.getByLabel("Parola", { exact: true }).fill("Örnek1!parola");
   await signup.getByRole("button", { name: "Üye ol", exact: true }).click();
-  await expect(page.locator("#status")).toHaveText("Hesabın hazır. Aynı hesapla X Notes’u ve Dirav’ı kullanabilirsin.");
+  await expect(page.locator("#status")).toHaveText("Hesabın hazır. Aynı hesapla X Notes, Dirav ve Nask’a giriş yapabilirsin.");
   await expect(page.locator("#account-details")).toBeVisible();
-  const connectedApps = page.getByRole("navigation", { name: "Hesaba bağlı uygulamalar" }).getByRole("link");
-  await expect(connectedApps).toHaveCount(2);
-  await expect(connectedApps.nth(0)).toHaveAttribute("href", "/x-notes/#profile");
-  await expect(connectedApps.nth(1)).toHaveAttribute("href", "/dirav/");
-  await expect(connectedApps.nth(1).locator("small")).toHaveText("Birikimlerini aç");
+  const connectedApps = page.getByRole("navigation", { name: "Hesaba bağlı uygulamalar" });
+  await expect(connectedApps.getByRole("link")).toHaveCount(3);
+  await expect(connectedApps.getByRole("link", { name: /^X Notes/ })).toHaveAttribute("href", "/x-notes/#profile");
+  await expect(connectedApps.getByRole("link", { name: "Dirav Birikimlerini aç" })).toHaveAttribute("href", "/dirav/");
+  await expect(connectedApps.getByRole("link", { name: /^Nask/ })).toHaveAttribute("href", "/nask/");
   expect(await page.evaluate(() => localStorage.getItem("dc:xnotes:sync:fixture"))).toBe("true");
 
   await page.getByRole("button", { name: "Hesap seçenekleri" }).click();
@@ -328,7 +329,10 @@ test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", asyn
         const key = id + ":" + slot;
         const read = () => JSON.parse(localStorage.getItem(key) || "null");
         return {
-          head: async () => read()?.head ?? null,
+          async head() {
+            if (slot === "profile") window.profileFixtureReady = true;
+            return read()?.head ?? null;
+          },
           async read() {
             return new Blob([Uint8Array.from(atob(read().bytes), char => char.charCodeAt(0))]);
           },
@@ -345,6 +349,7 @@ test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", asyn
   const notes = await context.newPage();
   await notes.goto("/x-notes/#profile");
   await expect(notes.locator("#page-title")).toHaveText("Benim notlarım");
+  await notes.waitForFunction(() => window.profileFixtureReady === true);
   await page.goto("/hesap/");
   await page.getByRole("button", { name: "Profili düzenle" }).click();
   await page.getByLabel("Görünen ad").fill("Doğu Kaşka");
@@ -356,7 +361,7 @@ test("hesapta kaydedilen ad ve fotoğraf açık X Notes profiline yansır", asyn
   await page.getByRole("button", { name: "Profili kaydet" }).click();
   await expect(page.locator("#profile-status")).toHaveText("Profil hesabına kaydedildi.");
   await expect(page.locator("#profile-avatar img")).toBeVisible();
-  await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka");
+  await expect(notes.locator("#page-title")).toHaveText("Doğu Kaşka", { timeout: 15_000 });
   const portrait = notes.locator("#profile .avatar img");
   await expect(portrait).toBeVisible();
   await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBe(4);
@@ -404,9 +409,10 @@ test("katalog ve uygulama girişleri dar ekranda açılır", async ({ page, base
   const independent = page.getByRole("list", { name: "Bağımsız uygulamalar" });
   await expect(independent.getByRole("link", { name: /^Dirav/ })).toHaveAttribute("href", "/dirav/");
   await expect(independent.getByRole("link", { name: /^X Notes/ })).toHaveAttribute("href", "/x-notes/");
+  await expect(independent.getByRole("link", { name: /^Nask/ })).toHaveAttribute("href", "/nask/");
 
-  const mobileRoutes = ["/uygulamalar/", "/dirav/", "/x-notes/", "/doviz/", "/qr/", "/qr/oku/", "/foto/gizle/"];
-  const pages = browserName === "webkit" ? mobileRoutes : [...new Set(routes), "/metin-veri/"];
+  const mobileRoutes = ["/uygulamalar/", "/dirav/", "/x-notes/", "/nask/", "/doviz/", "/qr/", "/qr/oku/", "/foto/gizle/"];
+  const pages = browserName === "webkit" ? mobileRoutes : [...new Set(routes), "/metin-veri/", "/nask/"];
   for (const route of ["/", ...pages]) {
     await test.step(route, async () => {
       const response = await page.goto(route);

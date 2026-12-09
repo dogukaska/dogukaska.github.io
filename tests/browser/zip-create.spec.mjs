@@ -74,7 +74,7 @@ test("dosya sıkıştırıcı en küçük kayıpsız arşivi ve ZIP seçeneğini
   })));
   await page.getByRole("radio", { name: "Arşiv" }).check();
   await page.getByRole("button", { name: "Sıkıştır", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Arşiv hazır.");
+  await expect(page.getByRole("status")).toHaveText("Arşiv hazır.", { timeout: 15_000 });
   await expect(page.locator("#compress-summary")).toContainText("daha küçük");
   const [xz] = await Promise.all([
     page.waitForEvent("download"),

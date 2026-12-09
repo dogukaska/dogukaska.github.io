@@ -42,11 +42,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$DK_APPS_ROOT"
-          for app in belge dirav ev foto metin-veri pdf-epub plan qr video; do
+          apps=$(jq -r ".[]" tests/browser/applications.json)
+          while IFS= read -r app; do
             if [ ! -d "$DK_APPS_ROOT/$app/.git" ]; then
               git clone --depth 1 "https://github.com/dogukaska/$app.git" "$DK_APPS_ROOT/$app"
             fi
-          done
+          done <<< "$apps"
 
       - uses: actions/setup-node@v4
         with:
