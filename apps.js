@@ -28,7 +28,6 @@ export const CATEGORIES = [
   ] },
   { id: "belge", name: "Belge ve Kitap", apps: [
     { name: "Belge Tarayıcı", desc: "Belgeyi tara, düzelt, PDF yap", terms: "kamera tarama pdf kitap", url: "/belge/", icon: "scan" },
-    { name: "Nask", desc: "Kitaplığını, okuma ilerlemeni ve yıllık hedefini takip et", terms: "okuma rafı kitap arama sayfa okudum okuyorum yarıda bıraktım yıllık hedef isbn", url: "/nask/", icon: "book" },
     { name: "Kitap Çevirici", desc: "PDF’yi EPUB’a dönüştür", terms: "e kitap e-kitap dönüştür e okuyucu", url: "/pdf-epub/", icon: "book" },
     { name: "PDF Düzenle", desc: "Sayfaları sırala ve döndür", terms: "pdf birleştir pdf ayır sayfa çıkar", url: "/belge/pdf/", icon: "file" },
     { name: "Metni Kopyala", desc: "Görselden metin çıkar", terms: "ocr resimden yazı fotoğraftan metin ekran görüntüsü yazıya çevir", url: "/belge/ocr/", icon: "scan" },

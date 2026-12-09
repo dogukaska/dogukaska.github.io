@@ -1,4 +1,4 @@
-import { CATEGORIES } from "./apps.js?v=20261209nask";
+import { CATEGORIES } from "./apps.js?v=20261209standalone";
 import { icon } from "./icons.js?v=20261208tooltip";
 import { setupCatalogSearch } from "./catalog-search.js?v=20261208dirav";
 
