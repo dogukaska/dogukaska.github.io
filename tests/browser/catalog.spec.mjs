@@ -169,13 +169,13 @@ test("hesap kullanılamadığında üyelik ve giriş seçenekleri görünür", a
   await expect(modes.getByRole("button", { name: "Giriş yap" })).toHaveAttribute("aria-pressed", "true");
   await modes.getByRole("button", { name: "Üye ol" }).click();
   await expect(page.getByRole("status").first()).toContainText("Hesap hizmeti şu anda kullanılamıyor");
-  await expect(page.getByText("Üyeliksiz kullanımda X Notes verileri", { exact: false })).toBeVisible();
-  await expect(page.getByRole("link", { name: "X Notes’u üyeliksiz kullan" })).toBeVisible();
+  await expect(page.getByText("Üyeliksiz kullanımda X Notes verileri", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "X Notes’u üyeliksiz kullan" })).toHaveCount(0);
 
   const signup = page.locator("#signup");
   await expect(signup.getByRole("button", { name: "Üye ol", exact: true })).toBeDisabled();
   await expect(signup.getByRole("checkbox")).toBeChecked();
-  await expect(signup.getByText("Dijital Çakı hesabınla Dirav’a da giriş yapabilirsin.")).toBeVisible();
+  await expect(signup.getByText("Aynı hesapla", { exact: false })).toBeVisible();
   await expect(signup.getByRole("link", { name: "Dirav" })).toHaveAttribute("href", "/dirav/");
   await signup.getByLabel("Parola", { exact: true }).fill("Güçlü12!Parola");
   await expect(signup.getByText("Güçlü", { exact: true })).toBeVisible();

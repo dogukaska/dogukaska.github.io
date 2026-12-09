@@ -37,7 +37,7 @@ const recoveryKey = "dc:password-recovery";
 
 function renderAuth() {
   const guest = !checkingSession && !signedIn;
-  $("auth-modes").hidden = $("local-storage-note").hidden = !guest;
+  $("auth-modes").hidden = !guest;
   for (const form of ["login", "signup"]) $(form).hidden = !guest || view !== form;
   $("signed-in").hidden = checkingSession || !signedIn;
   $("account-portrait-menu").hidden = checkingSession || !signedIn || recovering;
