@@ -15,6 +15,8 @@ export function pack(data) {
   return new Blob([size.buffer, meta, ...files], { type: "application/octet-stream" });
 }
 
+const validTime = time => Number.isSafeInteger(time) && Math.abs(time) <= 8_640_000_000_000_000;
+
 export async function unpack(archive) {
   if (archive.size < 5) throw Error("Bu dosya geçerli bir X Notes yedeği değil.");
   const size = new DataView(await archive.slice(0, 4).arrayBuffer()).getUint32(0);
@@ -40,9 +42,20 @@ export async function unpack(archive) {
     for (const row of data[name]) {
       if (typeof row?.id !== "string" || !row.id || ids.has(row.id)) throw Error("Yedekte geçersiz kayıt var.");
       ids.add(row.id);
+      if (name === "notes" && (!validTime(row.createdAt)
+        || (row.parentId != null && typeof row.parentId !== "string")
+        || (row.deleted != null && typeof row.deleted !== "boolean"))) throw Error("Yedekte geçersiz not bilgisi var.");
+      if (name === "drafts" && (!validTime(row.updatedAt) || row.deleted)) throw Error("Yedekte geçersiz taslak var.");
       if (name !== "profiles" && !row.deleted) {
         if (typeof row.content !== "string" || (name === "drafts" ? typeof row.tags !== "string" : !Array.isArray(row.tags)) || !Array.isArray(row.images)
           || row.images.some(image => !(image instanceof Blob))) throw Error("Yedekte geçersiz not var.");
+      }
+      if (name === "notes" && !row.deleted && row.tags.some(tag => typeof tag !== "string")) {
+        throw Error("Yedekte geçersiz etiket var.");
+      }
+      if (name === "drafts" && row.imageIds != null && (!Array.isArray(row.imageIds)
+        || row.imageIds.length !== row.images.length || row.imageIds.some(id => typeof id !== "string"))) {
+        throw Error("Yedekte geçersiz taslak görseli var.");
       }
       if (name === "profiles" && (typeof row.name !== "string" || typeof row.handle !== "string"
         || ["photo", "banner"].some(key => row[key] != null && !(row[key] instanceof Blob)))) {
@@ -51,14 +64,16 @@ export async function unpack(archive) {
     }
   }
   const parents = new Map(data.notes.map(note => [note.id, note.parentId]));
+  const checked = new Set();
   for (const id of parents.keys()) {
     const visited = new Set();
     let next = id;
-    while (next && parents.has(next)) {
+    while (next && !checked.has(next) && parents.has(next)) {
       if (visited.has(next)) throw Error("Yedekte geçersiz yanıt bağlantısı var.");
       visited.add(next);
       next = parents.get(next);
     }
+    for (const reached of visited) checked.add(reached);
   }
   return data;
 }

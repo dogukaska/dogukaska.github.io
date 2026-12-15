@@ -1,4 +1,4 @@
-import { fitsClassicZip } from "../zip-olustur/names.js?v=1";
+import { fitsClassicZip } from "../zip-olustur/names.js?v=2";
 
 const alreadyCompressed = /\.(?:7z|aac|avif|bz2|docx|flac|gif|gz|heic|heif|jpe?g|m4a|mkv|mov|mp[34]|ogg|pdf|png|pptx|rar|webm|webp|xlsx|xz|zip)$/i;
 let zipModule;

@@ -2,15 +2,31 @@ const encoder = new TextEncoder();
 
 function clean(raw) {
   const base = raw.split(/[\\/]/).at(-1)
-    .replace(/[\u0000-\u001f\u007f-\u009f:*?"<>|]/gu, "_").trim().replace(/\.+$/, "");
+    .replace(/[\u0000-\u001f\u007f-\u009f:*?"<>|]/gu, "_").trim().replace(/[. ]+$/, "");
   if (!base) return "dosya";
   return /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(base) ? "_" + base : base;
+}
+
+// Keep the final path component extractable on filesystems with a 255-byte limit.
+function fit(name, suffix = "") {
+  const dot = name.search(/(?:\.tar\.(?:gz|xz|bz2|zst|br)|\.[^.]+)$/i);
+  const extension = dot > 0 && encoder.encode(name.slice(dot)).length <= 200 ? name.slice(dot) : "";
+  const stem = name.slice(0, name.length - extension.length);
+  if (encoder.encode(name + suffix).length <= 255) return stem + suffix + extension;
+  let remaining = 255 - encoder.encode(suffix + extension).length;
+  let result = "";
+  for (const char of stem) {
+    remaining -= encoder.encode(char).length;
+    if (remaining < 0) break;
+    result += char;
+  }
+  return (result.replace(/[. ]+$/, "") || "dosya") + suffix + extension;
 }
 
 const key = name => name.normalize("NFC").toLowerCase();
 
 export function entryNames(names) {
-  const plain = names.map(clean);
+  const plain = names.map(name => fit(clean(name)));
   const occupied = new Set(plain.map(key));
   const seen = new Set();
   const nextOrdinal = new Map();
@@ -20,13 +36,10 @@ export function entryNames(names) {
       seen.add(match);
       return name;
     }
-    const dot = name.lastIndexOf(".");
-    const extension = dot > 0 ? name.slice(dot) : "";
-    const stem = dot > 0 ? name.slice(0, dot) : name;
     let ordinal = nextOrdinal.get(match) ?? 2;
     let alternate;
     do {
-      alternate = stem + " (" + ordinal++ + ")" + extension;
+      alternate = fit(name, " (" + ordinal++ + ")");
     } while (occupied.has(key(alternate)));
     nextOrdinal.set(match, ordinal);
     occupied.add(key(alternate));
@@ -35,7 +48,7 @@ export function entryNames(names) {
 }
 
 export function archiveName(raw) {
-  return clean(raw.trim().replace(/\.zip$/i, "") || "dosyalar") + ".zip";
+  return fit(clean(raw.trim().replace(/\.zip$/i, "") || "dosyalar") + ".zip");
 }
 
 export function fitsClassicZip(files, names) {

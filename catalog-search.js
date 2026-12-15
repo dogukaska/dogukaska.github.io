@@ -63,11 +63,13 @@ export function setupCatalogSearch({ catalog, picker, grid }) {
   input.addEventListener("input", render);
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.isComposing || !input.value) return;
+    // The first Escape dismisses an open tool explanation, not the search underneath.
+    if (event.target.closest?.("[data-tooltip-toggle]") && document.querySelector("#dc-tooltip:not([hidden])")) return;
     event.preventDefault();
     input.value = "";
     render();
     input.focus();
-  });
+  }, { capture: true });
   window.addEventListener("pageshow", render);
   window.addEventListener("hashchange", render);
   window.addEventListener("popstate", render);

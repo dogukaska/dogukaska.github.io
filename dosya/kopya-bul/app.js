@@ -1,4 +1,4 @@
-import { duplicateGroups } from "./compare.mjs";
+import { duplicateGroups } from "./compare.mjs?v=2";
 const byId = id => document.getElementById(id);
 const format = new Intl.NumberFormat("tr-TR");
 const bytes = value => format.format(value) + " bayt";
@@ -6,8 +6,14 @@ const nameOf = file => file.webkitRelativePath || file.name;
 let selected = [];
 let task;
 
-function select(input, other) {
+function stop() {
   task?.abort();
+  task = undefined;
+  byId("cancel").hidden = byId("progress").hidden = true;
+  byId("run").disabled = !selected.length;
+}
+function select(input, other) {
+  stop();
   other.value = "";
   selected = Array.from(input.files);
   const size = selected.reduce((sum, file) => sum + file.size, 0);
@@ -22,7 +28,7 @@ byId("folder-label").hidden = !("webkitdirectory" in folder);
 files.onchange = () => select(files, folder);
 folder.onchange = () => select(folder, files);
 byId("cancel").onclick = () => {
-  task?.abort();
+  stop();
   byId("status").textContent = "İnceleme durduruldu.";
 };
 
@@ -45,7 +51,8 @@ byId("run").onclick = async () => {
   progress.value = 0;
   progress.hidden = false;
   try {
-    const groups = await duplicateGroups(batch, controller.signal, value => { progress.value = value; });
+    const groups = await duplicateGroups(batch, controller.signal, value => { if (task === controller) progress.value = value; });
+    if (task !== controller) return;
     const panel = byId("groups");
     panel.replaceChildren();
     let redundant = 0;

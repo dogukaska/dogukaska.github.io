@@ -22,7 +22,9 @@ export async function duplicateGroups(files, signal, report) {
         for (const file of members) {
           signal.throwIfAborted();
           const bytes = await file.slice(start, end).arrayBuffer();
+          signal.throwIfAborted();
           const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+          signal.throwIfAborted();
           const key = digest.join(",");
           if (!hashes.has(key)) hashes.set(key, []);
           hashes.get(key).push(file);
