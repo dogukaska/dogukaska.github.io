@@ -1,6 +1,6 @@
 import { CATEGORIES } from "./apps.js?v=20261209standalone";
 import { icon } from "./icons.js?v=20261208tooltip";
-import { setupCatalogSearch } from "./catalog-search.js?v=20261208dirav";
+import { setupCatalogSearch } from "./catalog-search.js?v=20261215";
 
 import { tooltips } from "./hesap/tooltip.js?v=3";
 import { hasStoredSession, sessionStorageKey } from "./hesap/session.js?v=1";
@@ -21,13 +21,16 @@ const pinnedSection = document.getElementById("pinned-tools");
 const pinnedList = document.getElementById("pinned-list");
 let pins = loadPins();
 
-function loadPins() {
+function loadPins(fallback = defaultPins) {
   try {
     const saved = JSON.parse(localStorage.getItem(pinKey));
     // adresi değişen araçların sabitlemesi korunur
     const moved = { "/foto/hedef-boyut/": "/foto/?kb=500#sikistir" };
-    if (Array.isArray(saved)) return [...new Set(saved.map(url => moved[url] ?? url).filter(url => apps.has(url)))];
-  } catch {}
+    if (Array.isArray(saved)) return [...new Set(saved.filter(url => typeof url === "string").map(url => {
+      const path = url.replace(/^\/hesaplama\//, "/hesapkitap/");
+      return moved[path] ?? path;
+    }).filter(url => apps.has(url)))];
+  } catch { return [...fallback]; }
   return [...defaultPins];
 }
 
@@ -124,7 +127,10 @@ catalog.addEventListener("click", event => {
   const button = event.target.closest("button[data-pin]");
   if (!button) return;
   const url = button.dataset.pin;
-  pins = pins.includes(url) ? pins.filter(pin => pin !== url) : [...pins, url];
+  // Apply the requested action to the latest list, even before a storage event arrives.
+  const remove = button.getAttribute("aria-pressed") === "true";
+  const current = loadPins(pins);
+  pins = remove ? current.filter(pin => pin !== url) : [...new Set([...current, url])];
   try { localStorage.setItem(pinKey, JSON.stringify(pins)); } catch {}
   renderPins();
   if (!button.isConnected) {
@@ -139,6 +145,9 @@ window.addEventListener("storage", event => {
   }
 });
 
+window.addEventListener("pageshow", event => {
+  if (event.persisted) { pins = loadPins(pins); renderPins(); }
+});
 renderPins();
 const refreshCatalog = setupCatalogSearch({ catalog, picker, grid });
 let adminCategory;
@@ -200,9 +209,10 @@ accountPortrait.addEventListener("load", () => {
 });
 
 function watchAccountPortrait() {
-  if (profileWatcher || !hasStoredSession()) return;
+  if (!hasStoredSession()) { paintAccountPortrait(null); return; }
+  if (profileWatcher) return;
   profileWatcher = import("./hesap/profile.js?v=4")
-    .then(({ watchProfile }) => watchProfile(paintAccountPortrait, () => {}))
+    .then(({ watchProfile }) => watchProfile(state => paintAccountPortrait(hasStoredSession() ? state : null), () => {}))
     .then(watcher => { if (!watcher) profileWatcher = null; })
     .catch(() => { profileWatcher = null; });
 }

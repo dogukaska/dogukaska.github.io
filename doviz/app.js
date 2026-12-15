@@ -154,7 +154,27 @@ function render() {
 amount.addEventListener("input", renderConverter);
 unit.addEventListener("change", renderConverter);
 
+function mergeCachedPrices(prices) {
+  let changed = false;
+  for (const row of rows) {
+    const next = prices?.[row.code];
+    if (!validPrice(next) || (row.last && Date.parse(next.time) <= Date.parse(row.last.time))) continue;
+    row.last = next;
+    row.liveUntil = 0; // A cached quote is never a live quote from this connection.
+    changed = true;
+  }
+  return changed;
+}
+window.addEventListener("storage", event => {
+  if (event.key === storageKey && mergeCachedPrices(loadSaved(storageKey))) render();
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) { mergeCachedPrices(loadSaved(storageKey)); render(); }
+});
+
 function saveHaremPrices() {
+  // A tab going into the background may have older or fewer quotes than its peers.
+  mergeCachedPrices(loadSaved(storageKey));
   const prices = Object.fromEntries(rows.filter(row => row.last).map(row => [row.code, row.last]));
   if (!Object.keys(prices).length) return;
   savedAt = Date.now();

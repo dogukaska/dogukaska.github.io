@@ -1,7 +1,7 @@
 import { $, download, element } from "/gunluk/common.js?v=1";
-import { archiveName, entryNames } from "./names.js?v=1";
+import { archiveName, entryNames } from "./names.js?v=2";
 
-import { createZip } from "../lib/zip.js?v=1";
+import { createZip } from "../lib/zip.js?v=2";
 
 const fileInput = $("zip-files");
 const name = $("zip-name");

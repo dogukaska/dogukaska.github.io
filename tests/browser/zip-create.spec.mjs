@@ -346,3 +346,17 @@ test("toplu adlandırma önizlemedeki adlarla tek ZIP üretir ve dosyaları değ
   await expect(run).toBeDisabled();
   await expect(rows).toHaveCount(0);
 });
+
+test("uzun ve yinelenen ZIP adları açılabilir uzunlukta kalır", async ({page})=>{
+  await page.goto("/");
+  const {names,archive}=await page.evaluate(async()=>{
+    const {entryNames,archiveName}=await import("/dosya/zip-olustur/names.js?v=2");
+    const long="ş".repeat(124)+".tar.gz";
+    return {names:entryNames([long,long,"rapor. .","rapor"]),archive:archiveName("ş".repeat(130))};
+  });
+  expect(new Set(names).size).toBe(4);
+  expect(names[1]).toMatch(/ \(2\)\.tar\.gz$/);
+  expect(names.slice(2)).toEqual(["rapor","rapor (2)"]);
+  expect(archive).toMatch(/\.zip$/);
+  for(const name of [...names,archive])expect(Buffer.byteLength(name)).toBeLessThanOrEqual(255);
+});

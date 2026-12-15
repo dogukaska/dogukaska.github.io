@@ -907,3 +907,102 @@ test("profil menüsü fotoğrafın altına açılır ve görünüm seçimi menü
   else await page.mouse.click(8, 200);
   await expect(menu).toBeHidden();
 });
+
+test("eski hesaplama sabitlemeleri taşınır ve diğer sekmenin eklediği araç korunur", async ({ page }) => {
+  const key = "dijital-caki-sabitlenenler-v1";
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify(["/hesaplama/?arac=zam"])), key);
+  await page.goto("/");
+  await expect(page.locator('#pinned-list a[href="/hesapkitap/?arac=zam"]')).toBeVisible();
+  await openCategory(page, "Fotoğraf");
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["/hesapkitap/?arac=zam", "/qr/"])), key);
+  await page.getByRole("button", { name: "Fotoğraf Sıkıştır aracını sabitle" }).click();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key)).toContain("/qr/");
+});
+
+test("araç açıklamasını Escape ile kapatmak aramayı silmez", async ({ page }) => {
+  await page.goto("/");
+  const input = page.locator("#tool-search");
+  await input.fill("pdf birleştir");
+  const info = page.locator("#grid .tool-info:visible").first();
+  await info.click();
+  await expect(page.locator("#dc-tooltip")).toBeVisible();
+  await info.press("Escape");
+  await expect(page.locator("#dc-tooltip")).toBeHidden();
+  await expect(input).toHaveValue("pdf birleştir");
+  await info.press("Escape");
+  await expect(input).toHaveValue("");
+});
+
+test("X Notes geçersiz yedeği yerel notları değiştirmeden reddeder", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 840 });
+  await page.goto("/x-notes/");
+  await page.locator("#quick-text").fill("Yerel örnek kayıt");
+  await page.locator("#quick-save").click();
+  await expect(page.getByText("Yerel örnek kayıt", { exact:true })).toBeVisible();
+  const file = await page.evaluate(async () => {
+    const {pack,unpack} = await import("/x-notes/archive.js?v=2");
+    const data = { notes:[{id:"a",content:"Not",tags:["kitap"],images:[],createdAt:1}], profiles:[], drafts:[] };
+    await unpack(pack(data));
+    data.notes[0].createdAt = "geçersiz";
+    return Array.from(new Uint8Array(await pack(data).arrayBuffer()));
+  });
+  await page.locator("[data-backup]:visible").first().click();
+  await page.locator("#backup-file").setInputFiles({name:"ornek.xnotes",mimeType:"application/octet-stream",buffer:Buffer.from(file)});
+  await page.locator("#backup-restore-file").click();
+  await expect(page.locator("#backup-status")).toContainText("geçersiz not");
+  await page.reload();
+  await expect(page.getByText("Yerel örnek kayıt", { exact:true })).toBeVisible();
+});
+
+test("X Notes yedekleri etiket, taslak ve döngü hatalarını yakalar", async ({ page }) => {
+  await page.goto("/");
+  const failures = await page.evaluate(async () => {
+    const {pack,unpack} = await import("/x-notes/archive.js?v=2");
+    const note = {id:"a",content:"test",tags:[],images:[],createdAt:1};
+    const cases = [{notes:[{...note,tags:[null]}]}, {notes:[{...note,parentId:"a"}]},
+      {drafts:[{...note,updatedAt:2,tags:"",imageIds:["eksik"]}]}];
+    return Promise.all(cases.map(async data => {
+      try { await unpack(pack({notes:[],drafts:[],profiles:[],...data})); return false; }
+      catch { return true; }
+    }));
+  });
+  expect(failures).toEqual([true,true,true]);
+});
+
+test("gecikmiş oturum yanıtı yeni hesabı geri almaz", async ({page})=>{
+  await page.route("**/hesap/cloud.js?*", route => route.fulfill({
+    contentType:"text/javascript",
+    body:`
+      export class BackupConflict extends Error {}
+      export const available=async()=>true;
+      export const backups=()=>({head:async()=>null});
+      const latest={user:{id:"second",email:"ikinci@example.test"}};
+      export const connect=async()=>({auth:{onAuthStateChange(fn){fn("SIGNED_IN", latest)}}});
+      export const currentSession=async()=>({user:{id:"first",email:"ilk@example.test"}});
+    `,
+  }));
+  await page.goto("/hesap/");
+  await expect(page.locator("#account-email")).toHaveText("ikinci@example.test");
+});
+
+test("yeni dosya seçimi sürmekte olan karşılaştırmayı hemen durdurur",async({page})=>{
+  await page.goto("/dosya/kopya-bul/");
+  const input=page.locator("#files");
+  const file={name:"a.txt",mimeType:"text/plain",buffer:Buffer.from("örnek")};
+  await input.setInputFiles([file,{...file,name:"b.txt"}]);
+  await page.evaluate(()=>{
+    const original=Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer=function(){
+      Blob.prototype.arrayBuffer=original;
+      return new Promise(resolve=>{ window.resumeFileRead=()=>resolve(original.call(this)); });
+    };
+  });
+  await page.locator("#run").click();
+  await page.waitForFunction(()=>typeof window.resumeFileRead==="function");
+  await input.setInputFiles([file]);
+  await expect(page.locator("#progress")).toBeHidden();
+  await expect(page.locator("#cancel")).toBeHidden();
+  await page.locator("#run").click();
+  await page.evaluate(()=>window.resumeFileRead());
+  await expect(page.locator("#groups")).toContainText("bulunamadı");
+});

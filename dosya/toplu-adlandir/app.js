@@ -1,5 +1,5 @@
 import { $, download, element } from "/gunluk/common.js?v=1";
-import { createZip } from "../lib/zip.js?v=1";
+import { createZip } from "../lib/zip.js?v=2";
 
 const input = $("rename-files");
 const prefixInput = $("rename-prefix");

@@ -631,3 +631,22 @@ test("gelecek tarihli Harem önbelleği güncel veriyi engellemez", async ({ pag
   await page.locator("#rate-amount").fill("2");
   await expect(page.locator("#rate-cost")).toHaveText("100,00 TL");
 });
+
+test("eski sekme kapanırken yeni kur veya başka döviz kaybolmaz", async ({page}) => {
+  await mockHarem(page);
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({
+    USD: {buy:45, sell:46, time:"2026-12-04T10:14:01Z"},
+  })), haremPriceCache);
+  await page.goto("/doviz/");
+  await expect(sellPrice(page,"USD")).toHaveText("46,00 TL");
+  const recent = {
+    USD: {buy:46,sell:47,time:"2026-12-04T10:15:00Z"},
+    EUR: {buy:50,sell:51,time:"2026-12-04T10:15:01Z"},
+  };
+  const persisted = await page.evaluate(({key,recent})=>{
+    localStorage.setItem(key,JSON.stringify(recent));
+    dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem(key));
+  },{key:haremPriceCache,recent});
+  expect(persisted).toMatchObject(recent);
+});

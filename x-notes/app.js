@@ -1,4 +1,4 @@
-import { readAll, readDrafts, write } from "./store.js?v=4";
+import { readAll, readDrafts, write } from "./store.js?v=5";
 
 import("/hesap/tooltip.js?v=2").then(({ tooltips }) => tooltips()).catch(() => {});
 
@@ -1020,6 +1020,9 @@ async function deleteNote(note) {
   const deletionId = crypto.randomUUID();
   try {
     await changeNote(note.id, (current) => {
+      if ((current.editRevision ?? current.editedAt) !== (note.editRevision ?? note.editedAt)) {
+        throw Error("Not başka bir sekmede değişti. Silmeden önce güncel notu kontrol et.");
+      }
       removed = current;
       return { id: current.id, parentId: current.parentId, authorId: current.authorId, createdAt: current.createdAt, deleted: true, deletionId };
     });
@@ -1302,9 +1305,9 @@ refresh(() => {
 }).finally(() => $("feed").setAttribute("aria-busy", "false"));
 
 
-import("./backup.js?v=4").then(({ setupBackup }) => setupBackup({
+import("./backup.js?v=5").then(({ setupBackup }) => setupBackup({
   canRestore: () => initialized && !savingEditor && !savingQuick && !activeDraftId && !editingNote
-    && !$("profile-dialog").open && !$("note-dialog").open && !quickUploads.length && !$("quick-text").value.trim(),
+    && !$("profile-dialog").open && !$("note-dialog").open && !quickUploads.length && !$("quick-text").value.trim() && !$("quick-tags").value.trim(),
   restored: async () => {
     channel?.postMessage("changed");
     await refresh();

@@ -93,7 +93,10 @@ function paintIdentity() {
 function render(session, event) {
   signedIn = Boolean(session);
   const user = session?.user ?? null;
-  if (accountUser?.id !== user?.id) changingPassword = false;
+  if (accountUser?.id !== user?.id) {
+    changingPassword = false;
+    recovering = false;
+  }
   accountUser = user;
   if (event === "PASSWORD_RECOVERY" && session) {
     recovering = true;
@@ -146,7 +149,9 @@ async function start() {
   const readiness = available();
   const callback = new URL(location.href);
   const client = await connect();
+  let authReceived = false;
   const authListener = client.auth.onAuthStateChange((event, session) => {
+    authReceived = true;
     if (event === "SIGNED_OUT") {
       clearRecovery();
       expandMenu(false);
@@ -168,11 +173,13 @@ async function start() {
     authListener?.data?.subscription?.unsubscribe();
     throw error;
   });
-  if (session) {
+  // An auth event may have superseded the pending initial read.
+  if (!authReceived) render(session);
+  if (signedIn) {
     checkingSession = false;
     status("");
+    renderAuth();
   }
-  render(session);
   if (!recovering && (callback.searchParams.has("error_code") || new URL(location.href).searchParams.has("code")
     || new URLSearchParams(callback.hash.slice(1)).has("error_code"))) {
     status("E-posta bağlantısı geçersiz veya süresi dolmuş. Bağlantıyı isteyen tarayıcıdan açmayı dene.");

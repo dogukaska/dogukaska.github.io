@@ -1,5 +1,5 @@
-import { pack, unpack } from "./archive.js";
-import { changes, snapshot, checkpoint, replaceSnapshot, recoveryCopies } from "./store.js?v=4";
+import { pack, unpack } from "./archive.js?v=2";
+import { changes, snapshot, checkpoint, replaceSnapshot, recoveryCopies } from "./store.js?v=5";
 
 const $ = id => document.getElementById(id);
 const message = text => $("backup-status").textContent = text;
@@ -46,12 +46,13 @@ export function setupBackup({ canRestore, restored }) {
     }));
   }
 
-  async function run(action) {
+  async function run(action, current = () => true) {
     if (working) return;
     working = true;
     update();
     try { await action(); }
     catch (error) {
+      if (!current()) return;
       if (error instanceof BackupConflict) message("Yerel ve bulut kopyaları farklı. Önce bu cihazın yedeğini indirebilir veya bulut kopyasını açabilirsin.");
       else message(error instanceof Error ? error.message : "Yedekleme tamamlanamadı. Yerel notların bu cihazda.");
     } finally {
@@ -77,6 +78,7 @@ export function setupBackup({ canRestore, restored }) {
       message("Bulut kopyası kontrol ediliyor…");
       const { data, revision, owner, checkpoint: last } = await snapshot(account.id);
       if (owner && owner !== account.id) throw Error("Bu tarayıcıdaki notlar başka bir hesaba bağlı. Bu hesabı ayrı bir tarayıcı profilinde kullan.");
+      if (account !== user) return;
       const remote = await storage.head();
       if (account !== user) return;
       latest = remote;
@@ -88,7 +90,7 @@ export function setupBackup({ canRestore, restored }) {
         const backup = await unpack(await storage.read(remote));
         if (account !== user) return;
         await install(backup, revision, { userId: account.id, remote: remote.revision, preserve: forceRestore });
-        message("Bulut kopyası açıldı.");
+        if (account === user) message("Bulut kopyası açıldı.");
       } else if (changedHere && changedThere) {
         throw new BackupConflict();
       } else if (changedHere || !remote) {
@@ -96,15 +98,16 @@ export function setupBackup({ canRestore, restored }) {
         message("Bulut yedeği yazılıyor…");
         try {
           const saved = await storage.save(pack(data), remote);
+          if (account !== user) return;
           latest = saved;
           await checkpoint(account.id, revision, saved.revision);
         } catch (error) {
           if (error instanceof CloudConflict) throw new BackupConflict();
           throw error;
         }
-        message("Notların buluta yedeklendi.");
+        if (account === user) message("Notların buluta yedeklendi.");
       } else message("Bulut yedeğin güncel.");
-    });
+    }, () => account === user);
   }
 
   let CloudConflict;
@@ -160,6 +163,7 @@ export function setupBackup({ canRestore, restored }) {
     const setUser = session => {
       if ((session?.user.id ?? null) === (user?.id ?? null)) return;
       clearTimeout(timer);
+      message("");
       user = session?.user ?? null;
       cloud = user ? module.backups(client, user.id, "notes") : null;
       latest = null;
@@ -187,7 +191,9 @@ export function setupBackup({ canRestore, restored }) {
       update();
       queue();
     };
-    setUser(await module.currentSession());
-    client.auth.onAuthStateChange((_, session) => setUser(session));
+    let received = false;
+    client.auth.onAuthStateChange((_, session) => { received = true; setUser(session); });
+    const initial = await module.currentSession();
+    if (!received) setUser(initial);
   }).catch(() => { $("backup-unavailable").hidden = false; });
 }

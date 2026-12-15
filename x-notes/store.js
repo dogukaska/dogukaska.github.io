@@ -13,10 +13,11 @@ function openDatabase(onBlocked) {
       };
       request.onsuccess = () => {
         const db = request.result;
-        db.onversionchange = () => db.close();
+        db.onversionchange = () => { db.close(); database = undefined; };
+        db.onclose = () => { database = undefined; };
         resolve(db);
       };
-      request.onerror = () => reject(request.error);
+      request.onerror = () => { database = undefined; reject(request.error); };
       request.onblocked = onBlocked;
     });
   }
